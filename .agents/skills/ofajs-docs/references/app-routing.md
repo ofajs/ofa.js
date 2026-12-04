@@ -69,7 +69,8 @@ app.on("router-change", (e) => {
 
 - 把页面栈同步到地址栏 hash（`#/pages/xxx.html?id=1`）：刷新、直达、分享、
   前进后退全部可用，无需服务器 rewrite
-- `fix-body`：重置 html/body 满尺寸（响应式属性，移除即撤销）
+- `fix-body`：重置 html/body 满尺寸并加 `overflow:hidden` 锁定视口
+  （响应式属性，移除即撤销）
 - 首次进入带 hash 时自动还原目标页（应用就绪后 replace 过去，home 即目标则跳过）
 - 一个页面只配合一个 o-app
 - 外部分享链接格式：`location.origin + "/#/pages/xxx.html"`（`#` 后直接

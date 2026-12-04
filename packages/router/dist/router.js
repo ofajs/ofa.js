@@ -169,7 +169,8 @@
    * - 接管 popstate：浏览器前进/后退驱动 o-app 的 goto/back；
    * - 首次进入时若 location.hash 指向页面，等应用就绪后 replace 过去
    *   （home 即目标页则跳过，避免同页双渲染）；
-   * - `fix-body` 属性：为 html/body 追加满尺寸重置样式；
+   * - `fix-body` 属性：为 html/body 追加满尺寸重置样式并锁定视口溢出
+   *   （overflow:hidden，滚动交给应用内部）；
    * - 注册 `$.extensions.link`：o-link 的 href 改写为 hash 形式
    *   （o-app 的链接处理器会读取这个扩展点）。
    *
@@ -200,7 +201,7 @@
         if (val !== null) {
           const styleEle = document.createElement("style");
           styleEle.setAttribute(FIXBODY, "");
-          styleEle.innerHTML = `html,body{margin:0;padding:0;width:100%;height:100%;}`;
+          styleEle.innerHTML = `html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}`;
           document.head.append(styleEle);
         } else {
           const target = document.head.querySelector(`[${FIXBODY}]`);

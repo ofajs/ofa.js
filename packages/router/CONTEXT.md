@@ -36,7 +36,8 @@ packages/router/
 <script src="dist/router.min.js"></script>
 ```
 
-- `fix-body`：为 html/body 追加满尺寸重置样式（watch 响应式，移除属性即撤销）；
+- `fix-body`：为 html/body 追加满尺寸重置样式并锁定视口
+  （`overflow:hidden`，滚动交给应用内部；watch 响应式，移除属性即撤销）；
 - 首次进入带 hash：等应用就绪后——目标即当前页则跳过，否则 replace
   过去（避免与配置 home 的挂载竞态造成同页双渲染）；
 - 应用就绪后为初始条目补建 routerMode 状态（replaceState 不新增历史），

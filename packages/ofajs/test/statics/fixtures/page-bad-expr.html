@@ -1,0 +1,20 @@
+<template page>
+  <title>Bad expr</title>
+  <div class="page-root">
+    <span id="prop-bad" :value="missingKey">{{ message }}</span>
+    <o-fill :value="rows">
+      <div class="row">
+        <p>{{ $index }}:{{ $data.name }}</p>
+        <span class="row-bad" :value="$data.nope.value">{{ $data.name }}</span>
+      </div>
+    </o-fill>
+  </div>
+<script>
+  export default {
+    data: {
+      message: "hi",
+      rows: [{ name: "a" }],
+    },
+  };
+</script>
+</template>

@@ -19,11 +19,11 @@ ofa.js 框架本体（npm 名 `ofa.js`）：在 xhear 之上补齐应用层能�
 packages/ofajs/
 ├── AGENTS.md              开发规则（协作契约、文件约定、测试规则）
 ├── CONTEXT.md             本文件
-├── package.json           name: ofa.js, version: 5.0.0, exports ./src/main.mjs
+├── package.json           name: ofa.js, version: 5.0.3, exports ./src/main.mjs
 ├── src/
 │   ├── main.mjs           入口：装配 $（$.version/debugMode/COMP/PAGE/window.$/globalThis.ofa）│   ├── public.mjs         resolvePath、fixRelate(PathContent)、getPagesData（页面继承链）、createPage
 │   ├── error.mjs          本地错误码表（复用 xhear 的 XhearError，替代 ofa-error）
-│   ├── draw-template.mjs  HTML→data URI 模块转译器（行号对齐 sourcemap、import 重写、VLQ）
+│   ├── draw-template.mjs  HTML→data URI 模块转译器（行号对齐 sourcemap、import 重写、VLQ、登记原文供报错定位）
 │   ├── comp.mjs           组件中间件（template[component] → 注册自定义元素，tag 由文件名推断）
 │   ├── page.mjs           PAGE 中间件 + o-page（src 加载、页面继承、_renderDefault、dispatchLoad）
 │   ├── app.mjs            o-app（home、goto/replace/back/forward、嵌套路由、pageAnime、access）
@@ -35,7 +35,7 @@ packages/ofajs/
 │   └── （o-if/o-else-if/o-else/o-fill 已下沉 xhear v9，由 base.mjs 的 import 链供给；
 │        inject-host 已拆分为 packages/plugins/inject-host 独立插件）
 └── test/
-    ├── statics/           5 个自检页 + harness + fixtures/（组件/页面样例文件）
+    ├── statics/           7 个自检页 + harness + fixtures/（组件/页面样例文件）
     └── ofajs.spec.js      断言各页 N/N 通过
 ```
 
@@ -43,7 +43,7 @@ packages/ofajs/
 
 | API | 说明 |
 |---|---|
-| `ofa.version` / `ofa.debugMode` | 版本（5.0.0）；`debugMode` 只读（URL `#debug` 开启 sourcemap） |
+| `ofa.version` / `ofa.debugMode` | 版本（5.0.0）；`debugMode` 只读（URL `#debug` 开启 sourcemap 与报错源码定位） |
 | `$.showlog` + `globalThis.OFA_SHOWLOG` | 内部诊断日志开关（[xt-register]/[xt-data]/[xt-comp]）：默认关，显示需 `#debug` 开启且二者之一显式设置；运行时可写 |
 | `$.register(opts)` | 转发 xhear；组件通常经文件模块自动注册 |
 | `$.COMP` / `$.PAGE` | 组件/页面模块的 type 标记（Symbol） |
@@ -149,6 +149,7 @@ packages/ofajs/
 | app.html | 配置加载 + home 自动挂载（appIsReady）、goto、back、router-change 事件、olink 点击路由、forward（allowForward）、页面继承（parent 包裹）；**old cases 移植**：watchUntil 等 appIsReady、.mjs 页面模块（PAGE 类型 + 外置 temp）、页面相对 img 改写（直写/条件/命名模板三处）、动态 attr:href 的 olink 读实时地址（fix-link）、离场旧页尺寸与位置锁定（resetOldPage，含 slot 容器重排不跳位） |
 | context.html | provider 数据广播（attributes → 数据）、更新广播、dispatch 定向事件、作用域隔离、root provider 应用级提供 |
 | misc.html | inject-host 收编（光 DOM 生效 + head 去重）、match-var 样式收集；**old cases 移植**：style 内 data() 响应式（含 @media 同式多处替换）、条件注入样式的 data() |
+| source-locate.html | 页面/组件/fill 行内表达式报错定位到源文件行列（默认加载即生效，不依赖 `#debug`）：drawUrl 登记原文 + xhear source-locate 的代码帧与缺数据键提示 |
 | dist-host.html | dist 构建产物冒烟：经典 script 引 UMD 包、全局 \$/ofa 暴露与版本号、经典脚本注册组件渲染、包内 drill 完整加载组件（l-m → drawUrl → 注册） |
 
 old/test/cases 27 个疑难案例的归口（2026-10 移植）：
@@ -204,6 +205,20 @@ innerHTML 的解析受上下文元素影响，凡未来出现"内容在原位置
 catch 自身的 ReferenceError 会掩盖真实错误（排查 replace-temp 问题时当场发生）。
 catch 内一律使用循环变量（`item.key`）或外层作用域变量。
 
+
+### sourcemap 是 debug 专属，报错源码定位不是
+
+`#debug`（**ofa.js 模块/脚本地址**上的 hash，不是页面 URL 上的）只负责
+让 drawUrl 生成 sourcemap，把内联 script 的报错行号映射回 HTML 文件。
+
+报错源码定位走另一条路：drawUrl **无条件**用
+`registerTemplateSource(url, content)` 登记文件原文，模板表达式求值失败时
+由 xhear 的 source-locate 按表达式原文检索出 `文件:行:列` 与代码帧。原因：
+定位只在报错时扫描、登记只存字符串引用（索引懒构建），但"忘了加 #debug"
+会让人误判功能失效；把它绑在 debug 开关上，最容易在排错时刚好不可用。
+
+改动 drawUrl 的加载/缓存路径时别把登记放到缓存命中之后——同一 URL 二次
+进 drawUrl 时缓存提前 return，未登记就永远没有定位。
 
 ### `<script>` 写在 template 外会被静默丢弃
 

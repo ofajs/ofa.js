@@ -7,6 +7,7 @@ import { test, expect } from "@playwright/test";
 // 页面与历史易错用例的对应关系见包内 CONTEXT.md 的「用例覆盖表」。
 
 const PAGES = [
+  { path: "/packages/xhear/test/statics/source-locate.html", total: 6 },
   { path: "/packages/xhear/test/statics/syntax-text.html", total: 11 },
   { path: "/packages/xhear/test/statics/syntax-bind.html", total: 8 },
   { path: "/packages/xhear/test/statics/syntax-event.html", total: 7 },

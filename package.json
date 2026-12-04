@@ -1,7 +1,7 @@
 {
   "name": "ofajs-monorepo",
   "private": true,
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "ofa.js framework monorepo",
   "type": "module",
   "workspaces": [

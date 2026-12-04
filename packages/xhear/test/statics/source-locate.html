@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>报错源码定位 / error source locating</title>
+  </head>
+  <body>
+    <script type="module">
+      import $ from "../../src/base.mjs";
+      import {
+        registerTemplateSource,
+        locateExpr,
+        describeExprError,
+      } from "../../src/render/source-locate.mjs";
+      import { test, assert, assertEqual, waitFor, run } from "./harness.mjs";
+
+      // 假的模板源文件：行号就是断言依据（不需要真实存在于磁盘）。
+      // 第 6、7 行故意在 script / 注释里写了同款表达式——定位器必须跳过，
+      // 否则模板表达式会被 JS 字符串里的同款文本污染成"多处匹配"。
+      const FIXTURE_PATH = "./fixtures/locate-fixture.html";
+      const FIXTURE_LINES = [
+        '<div class="wrap">',
+        '  <span :value="missingKey">a</span>',
+        "  <b>{{ alsoMissing }}</b>",
+        '  <i id="dup" :value="missingKey">dup</i>',
+        '  <style>.x { width: data(w + "px"); }</style>',
+        "  <script>const s = ':value=\"missingKey\"';<\/script>",
+        '  <!-- <p :value="missingKey"></p> -->',
+        "</div>",
+      ];
+      const FIXTURE_TEXT = FIXTURE_LINES.join("\n");
+
+      registerTemplateSource(FIXTURE_PATH, FIXTURE_TEXT);
+
+      const sourceData = { PATH: FIXTURE_PATH };
+      const attrSite = {
+        kind: "attr",
+        name: "prop",
+        key: "value",
+        expr: "missingKey",
+      };
+
+      test("属性指令定位到正确行列且跳过 script/注释 / attr expression maps to line", async () => {
+        const located = locateExpr(sourceData, attrSite);
+
+        assert(!!located, "应能定位到源码 / should locate the source");
+        assertEqual(
+          located.hits.map((hit) => hit.line),
+          [2, 4],
+          "只在模板里出现两处（script/注释里的同款文本被跳过）/ only two template hits",
+        );
+        assertEqual(
+          located.hits[0].column,
+          FIXTURE_LINES[1].indexOf("missingKey") + 1,
+          "列号应对准表达式值 / column",
+        );
+        assertEqual(located.hits[0].tag.name, "span");
+      });
+
+      test("文本插值 {{}} 定位 / text interpolation maps to line", async () => {
+        const located = locateExpr(sourceData, {
+          kind: "text",
+          expr: " alsoMissing ",
+        });
+
+        assert(!!located, "应能定位到文本表达式 / should locate text expression");
+        assertEqual(located.hits[0].line, 3);
+        assertEqual(
+          located.hits[0].column,
+          FIXTURE_LINES[2].indexOf("{{") + 3,
+          "列号对准 {{ 之后的表达式起点（含前导空格）/ expression start after {{",
+        );
+      });
+
+      test("style 内 data() 定位 / data() in style maps to line", async () => {
+        const located = locateExpr(sourceData, {
+          kind: "style",
+          expr: 'w + "px"',
+        });
+
+        assert(!!located, "应能定位到 data() 表达式 / should locate data() expression");
+        assertEqual(located.hits[0].line, 5);
+      });
+
+      test("按运行时元素收窄候选 / candidates narrowed by element", async () => {
+        const broad = locateExpr(sourceData, attrSite);
+        assertEqual(broad.hits.length, 2);
+
+        const span = document.createElement("span");
+        const narrowed = locateExpr(sourceData, attrSite, span);
+
+        assertEqual(narrowed.hits.length, 1);
+        assertEqual(narrowed.hits[0].line, 2);
+
+        // id 也参与收窄：语义相同的表达式落在带 id 的元素上时能分清
+        const dup = document.createElement("i");
+        dup.id = "dup";
+        assertEqual(locateExpr(sourceData, attrSite, dup).hits[0].line, 4);
+      });
+
+      test("未登记源码时安全降级并说明原因 / no source registered degrades safely", async () => {
+        assertEqual(locateExpr({ PATH: "./nowhere.html" }, attrSite), null);
+
+        const detail = describeExprError({
+          data: { PATH: "./nowhere.html" },
+          site: attrSite,
+          error: new ReferenceError("missingKey is not defined"),
+        });
+
+        assert(
+          detail.includes('no template source registered for "./nowhere.html"'),
+          "应说明为什么没有行号（而不是静默降级）/ should explain the missing mapping",
+        );
+        assert(
+          detail.includes("is not present in the render data"),
+          "缺数据键的提示不依赖源码登记 / hint works without a source",
+        );
+      });
+
+      test("渲染报错消息带源码行号与代码帧 / render error carries the source frame", async () => {
+        const errors = [];
+        const oldError = console.error;
+
+        $.register({
+          tag: "locate-bad",
+          temp: '<span :value="missingKey">{{ message }}</span>',
+          data: { PATH: FIXTURE_PATH, message: "" },
+        });
+
+        // 文档解析期 define 会挂起，等自定义元素真正注册后再创建实例
+        await waitFor(() => !!customElements.get("locate-bad"));
+
+        console.error = (...args) => errors.push(args.map(String).join("\n"));
+
+        try {
+          const el = document.createElement("locate-bad");
+          document.body.append(el);
+
+          // 组件在 constructor 里渲染：此处元素尚未 connected，xhear 会把
+          // "宿主未挂载"的报错当作回收过程静默掉。写入一次数据触发重跑，
+          // 才是真实使用中（元素已在页面上）的报错路径。
+          $(el).message = "trigger";
+          await waitFor(() => errors.length > 0, "重跑后应打印报错 / error after rerun");
+        } finally {
+          console.error = oldError;
+        }
+
+        assert(errors.length > 0, "应打印报错 / should log the error");
+
+        const message = errors.join("\n");
+        const caretCol = FIXTURE_LINES[1].indexOf("missingKey") + 1;
+
+        assert(
+          message.includes(`at ${FIXTURE_PATH}:2:${caretCol}`),
+          "报错应指出 源文件:行:列 / should point at file:line:col",
+        );
+        assert(
+          message.includes(FIXTURE_LINES[1].trim()),
+          "代码帧应包含出错的那一行原文 / frame should quote the line",
+        );
+        assert(
+          message.includes("^"),
+          "代码帧应带插入符 / frame should have a caret",
+        );
+        assert(
+          message.includes(
+            '"missingKey" is not present in the render data',
+          ),
+          "应提示数据键缺失 / should hint at the missing data key",
+        );
+      });
+
+      run();
+    </script>
+  </body>
+</html>

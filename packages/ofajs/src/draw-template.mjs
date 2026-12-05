@@ -7,10 +7,14 @@
  * 由 drill 加载执行——无构建步骤，浏览器即所见即所得。
  *
  * 转译保持行号对齐（生成代码的前半部分与原文件逐行对应），并可选生成
- * sourcemap（debugMode）把行号映射回原文件，方便断点与报错定位。
+ * sourcemap（debugMode）把行号映射回原文件，方便断点定位；此外无论是否
+ * debug 都会登记文件原文（xhear 的 registerTemplateSource），让模板表达式
+ * 求值失败时能把 `:prop` / `{{}}` 报错定位到源文件行列——登记只保留字符串
+ * 引用、索引懒构建，正常渲染没有额外开销。
  */
 import { resolvePath } from "./public.mjs";
 import $ from "../../xhear/src/base.mjs";
+import { registerTemplateSource } from "../../xhear/src/render/source-locate.mjs";
 
 const strToBase64DataURI = async (str, mime, isb64 = true) => {
   const file = new File([str], "genfile", { type: mime });
@@ -355,6 +359,11 @@ const rewriteImportPaths = (code, url) => {
  * @param {boolean} isPage true 为页面（template[page]），false 为组件
  */
 export async function drawUrl(content, url, isPage = true) {
+  // 登记文件原文：渲染表达式出错时据此把行号定位回源文件（xhear 的
+  // source-locate）。不依赖 #debug——否则"改了代码忘了加 #debug"就会
+  // 静默失去定位能力；这里只存字符串引用，索引在报错时才构建。
+  registerTemplateSource(url, content);
+
   let targetUrl = cacheLink.get(url);
   if (targetUrl) {
     return targetUrl;

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>报错源码定位 / error source locating</title>
+  </head>
+  <body>
+    <div id="host"></div>
+
+    <script type="module">
+      import lm from "../../../drill/src/main.mjs";
+      import "../../src/main.mjs";
+      import { test, assert, waitFor, run } from "./harness.mjs";
+
+      const host = document.querySelector("#host");
+      const { debugMode } = ofa;
+
+      const PAGE_SRC =
+        "/packages/ofajs/test/statics/fixtures/page-bad-expr.html";
+      const COMP_SRC =
+        "/packages/ofajs/test/statics/fixtures/comp-bad-expr.html";
+
+      // 期望位置直接从夹具原文算：改夹具不会让断言过期
+      const locateInFile = async (src, needle) => {
+        const text = await fetch(src).then((res) => res.text());
+        const lines = text.split("\n");
+        const index = lines.findIndex((line) => line.includes(needle));
+
+        assert(index > -1, `夹具里找不到 ${needle} / needle not found`);
+
+        return { line: index + 1, lines };
+      };
+
+      /** 临时接管 console.error，收集报错文本 */
+      const captureConsoleErrors = async (action, until) => {
+        const messages = [];
+        const oldError = console.error;
+        const joined = () => messages.join("\n");
+
+        console.error = (...args) => messages.push(args.map(String).join("\n"));
+
+        try {
+          await action();
+          await waitFor(
+            () => until(joined()),
+            "等待报错输出超时 / no error reported",
+            8000,
+          );
+        } finally {
+          console.error = oldError;
+        }
+
+        return joined();
+      };
+
+      test("页面文件表达式报错定位到行（无需 #debug，含 fill 行内表达式）/ page expression error points at the line without #debug", async () => {
+        // 关键：定位不依赖 #debug。默认加载（无 hash）也必须能映射，
+        // 否则"忘了给脚本加 #debug"就会静默失去定位能力
+        assert(
+          !debugMode,
+          "测试页不应带 #debug（覆盖默认加载路径）/ test page must run without #debug",
+        );
+
+        const prop = await locateInFile(PAGE_SRC, ':value="missingKey"');
+        const row = await locateInFile(PAGE_SRC, "$data.nope.value");
+
+        await waitFor(() => !!customElements.get("o-page"));
+
+        const message = await captureConsoleErrors(
+          async () => {
+            const pageEl = document.createElement("o-page");
+            host.append(pageEl);
+            // 挂载后再设 src：数据渲染时元素已在文档里，报错才不会被
+            // "宿主已卸载"的回收逻辑静默掉
+            pageEl.setAttribute("src", PAGE_SRC);
+          },
+          // 页面级绑定与 fill 行内绑定都会报错，两条都要出现
+          (text) =>
+            text.includes(`${PAGE_SRC}:${prop.line}\n`) &&
+            text.includes(`${PAGE_SRC}:${row.line}\n`),
+        );
+
+        assert(
+          message.includes(`${PAGE_SRC}:${prop.line}\n`),
+          `页面表达式应定位到 ${PAGE_SRC}:${prop.line} / page line`,
+        );
+        assert(
+          message.includes(prop.lines[prop.line - 1].trim()),
+          "代码帧应引用出错的那行原文 / frame quotes the source line",
+        );
+        assert(
+          message.includes(`${PAGE_SRC}:${row.line}\n`),
+          "fill 行内表达式应经 $host 定位到页面文件 / fill row line",
+        );
+      });
+
+      test("组件文件表达式报错定位到行 / component expression error points at the line", async () => {
+        const comp = await locateInFile(COMP_SRC, ':value="paused"');
+
+        await lm()("./fixtures/comp-bad-expr.html");
+        await waitFor(() => !!customElements.get("comp-bad-expr"));
+
+        const message = await captureConsoleErrors(
+          async () => {
+            const el = document.createElement("comp-bad-expr");
+            host.append(el);
+            // 同页面用例：挂载后改数据触发重跑，走真实报错路径
+            ofa(el).label = "trigger";
+          },
+          (text) => text.includes(`${COMP_SRC}:${comp.line}\n`),
+        );
+
+        assert(
+          message.includes(`${COMP_SRC}:${comp.line}\n`),
+          `组件表达式应定位到 ${COMP_SRC}:${comp.line} / component line`,
+        );
+      });
+
+      run();
+    </script>
+  </body>
+</html>

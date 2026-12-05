@@ -32,6 +32,7 @@ import {
 import { eleX } from "../util.mjs";
 import { getPath, setPath } from "../path.mjs";
 import { compileExpr } from "./expr.mjs";
+import { describeExprError } from "./source-locate.mjs";
 
 /** 模板渲染的扩展钩子：上层框架（ofa.js）捕获重赋以介入编译与渲染 */
 export const renderExtends = {
@@ -71,6 +72,23 @@ const resolvePath = (root, path, baseIndex) => {
 
 /** 登记一个撤销函数到指定节点 */
 export const addRevoke = (target, revoke) => getRevokes(target).push(revoke);
+
+/**
+ * 组装表达式求值错误：固定前缀 + 补充信息（$host/$data 提示、来源文件）
+ * + 源码定位段（上层框架在 debug 模式下登记过模板原文时才有）。
+ * @param {{label:string, data:object, site:object, el?:Node, error:Error}} opts
+ */
+const buildEvalError = ({ label, data, site, el, error }) => {
+  // getRenderErrorSupplementary 的返回值以 ", " 收尾，这里统一去掉再拼接
+  const supplementary = getRenderErrorSupplementary(data).replace(/,\s*$/, "");
+  const detail = describeExprError({ data, site, el });
+
+  const message = `${label}${supplementary ? `, ${supplementary}` : ""}`;
+
+  return new Error(detail ? `${message}\n${detail}` : message, {
+    cause: error,
+  });
+};
 
 // convert 与 render 同属渲染底层，re-export 保持
 // `import { render, convert } from ".../render/render.mjs"` 的用法可用
@@ -157,14 +175,13 @@ export function render({
         const ctx = {
           data,
           errCall: (error) => {
-            const supplementary = getRenderErrorSupplementary(data);
-
-            const err = new Error(
-              `Error evaluating text expression: '${b.expr}', ${supplementary}`,
-              {
-                cause: error,
-              },
-            );
+            const err = buildEvalError({
+              label: `Error evaluating text expression: '${b.expr}'`,
+              data,
+              site: { kind: "text", expr: b.expr },
+              el: textEl,
+              error,
+            });
 
             console.error(err, {
               element: textEl,
@@ -210,14 +227,13 @@ export function render({
           ctx: {
             data,
             errCall: (error) => {
-              const supplementary = getRenderErrorSupplementary(data);
-
-              const err = new Error(
-                `Error evaluating data() expression in style: "${item.expr}", ${supplementary}`,
-                {
-                  cause: error,
-                },
-              );
+              const err = buildEvalError({
+                label: `Error evaluating data() expression in style: "${item.expr}"`,
+                data,
+                site: { kind: "style", expr: item.expr },
+                el,
+                error,
+              });
 
               console.error(err, {
                 style: b.origin,
@@ -275,14 +291,19 @@ export function render({
               data,
               errCall: (error) => {
                 const errorExpr = `${action.name === "prop" ? "" : action.name}:${key}="${item.expr}"`;
-                const supplementary = getRenderErrorSupplementary(data);
 
-                const err = new Error(
-                  `Error evaluating element expression: '${errorExpr}', ${supplementary}`,
-                  {
-                    cause: error,
+                const err = buildEvalError({
+                  label: `Error evaluating element expression: '${errorExpr}'`,
+                  data,
+                  site: {
+                    kind: "attr",
+                    name: action.name,
+                    key,
+                    expr: item.expr,
                   },
-                );
+                  el,
+                  error,
+                });
 
                 console.error(err, {
                   element: $el.ele,
@@ -386,14 +407,13 @@ export function render({
             const ctx = {
               data,
               errCall: (error) => {
-                const supplementary = getRenderErrorSupplementary(data);
-
-                const err = new Error(
-                  `Error evaluating data() expression in style: "${expr}", ${supplementary}`,
-                  {
-                    cause: error,
-                  },
-                );
+                const err = buildEvalError({
+                  label: `Error evaluating data() expression in style: "${expr}"`,
+                  data,
+                  site: { kind: "style", expr },
+                  el,
+                  error,
+                });
 
                 console.error(err, {
                   style: originStyle,
@@ -449,14 +469,13 @@ export function render({
       const ctx = {
         data,
         errCall: (error) => {
-          const supplementary = getRenderErrorSupplementary(data);
-
-          const err = new Error(
-            `Error evaluating text expression: '${expr}', ${supplementary}`,
-            {
-              cause: error,
-            },
-          );
+          const err = buildEvalError({
+            label: `Error evaluating text expression: '${expr}'`,
+            data,
+            site: { kind: "text", expr },
+            el: textEl,
+            error,
+          });
 
           console.error(err, {
             element: textEl,
@@ -512,14 +531,19 @@ export function render({
                 data,
                 errCall: (error) => {
                   const errorExpr = `${actionName === "prop" ? "" : actionName}:${key}="${expr}"`;
-                  const supplementary = getRenderErrorSupplementary(data);
 
-                  const err = new Error(
-                    `Error evaluating element expression: '${errorExpr}', ${supplementary}`,
-                    {
-                      cause: error,
+                  const err = buildEvalError({
+                    label: `Error evaluating element expression: '${errorExpr}'`,
+                    data,
+                    site: {
+                      kind: "attr",
+                      name: actionName,
+                      key,
+                      expr,
                     },
-                  );
+                    el,
+                    error,
+                  });
 
                   console.error(err, {
                     element: $el.ele,

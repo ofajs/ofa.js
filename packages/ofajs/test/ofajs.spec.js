@@ -10,6 +10,7 @@ const PAGES = [
   { path: "/packages/ofajs/test/statics/app.html", total: 18 },
   { path: "/packages/ofajs/test/statics/context.html", total: 10 },
   { path: "/packages/ofajs/test/statics/misc.html", total: 3 },
+  { path: "/packages/ofajs/test/statics/source-locate.html", total: 2 },
   { path: "/packages/ofajs/test/statics/dist-host.html", total: 3 },
 ];
 

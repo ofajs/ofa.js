@@ -4,7 +4,7 @@
 
 浏览器端声明式模块加载器：`lm(import.meta)("./a.mjs .txt")` 一句话加载
 模块/文本/JSON/WASM/CSS，洋葱模型中间件可扩展任意类型的处理。
-npm 名 `drill.js`，当前版本 6.0.0（源 ESM，无预构建产物）。
+npm 名 `drill.js`，当前版本 6.0.3（源 ESM，无预构建产物）。
 
 ## 二、技术栈
 

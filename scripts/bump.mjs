@@ -13,11 +13,12 @@
  * 3. package-lock.json（经 npm install --package-lock-only 同步）。
  *
  * 用法：
- *   npm run bump -- patch            # 全部包 patch +1
+ *   npm run bump                     # 缺省 patch +1（最常用）
+ *   npm run bump -- patch            # 全部包 patch +1（显式写法）
  *   npm run bump -- minor            # 全部包 minor +1
  *   npm run bump -- major            # 全部包 major +1
  *   npm run bump -- 6.0.0            # 全部包对齐到指定版本（lockstep）
- *   npm run bump -- patch --dry      # 只打印计划，不写文件
+ *   npm run bump -- --dry            # 只打印计划（缺省 patch，不写文件）
  *
  * bump 之后记得：npm run build（刷新 dist 产物 banner）→ npm test。
  */
@@ -31,10 +32,13 @@ const PKGS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 // ---- 参数 ----
 const args = process.argv.slice(2);
 const dry = args.includes("--dry");
-const level = args.find((a) => !a.startsWith("--"));
+// 不传档位时按最常用的 patch 处理：`npm run bump` 即小版本 +1
+const level = args.find((a) => !a.startsWith("--")) || "patch";
 
-if (!level || (!/^(major|minor|patch)$/.test(level) && !/^\d+\.\d+\.\d+$/.test(level))) {
-  console.error("用法：npm run bump -- <major|minor|patch|x.y.z> [--dry]");
+if (!/^(major|minor|patch)$/.test(level) && !/^\d+\.\d+\.\d+$/.test(level)) {
+  console.error(
+    "用法：npm run bump [major|minor|patch|x.y.z] [--dry]（缺省 patch）",
+  );
   process.exit(1);
 }
 const lockstep = /^\d/.test(level); // 显式版本号 = 全包对齐同一版本

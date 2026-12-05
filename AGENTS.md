@@ -137,7 +137,7 @@ stanz 响应式数据、xhear DOM 封装）同仓开发、同源演进。
 - 官网：`npm run build:website`（`docs/origin/<locale>` → `docs/website/<locale>`，
   生成 SCSR 页面与根语言选择页；共享外壳在 `docs/website/components` 与
   `styles`，详见 `docs/website/README.md`）
-- 版本：`npm run bump -- patch|minor|major|x.y.z`（统一 bump 根与全部
+- 版本：`npm run bump [patch|minor|major|x.y.z]`（缺省 patch；统一 bump 根与全部
   packages 的 package.json、ofa.js 运行时版本串，并同步 package-lock；
   各包维护独立版本线，显式版本号为全包 lockstep 对齐；`--dry` 只打印计划；
   bump 后需 `npm run build` 刷新 dist banner + 全量回归）

@@ -44,6 +44,33 @@ test("goto/replace 同步 hash 且 replace 不增历史 / goto & replace sync ha
   expect(await page.evaluate(() => location.hash)).toContain("from=rep");
 });
 
+test("fix-body 锁定 html/body 视口且移除属性即撤销 / fix-body locks viewport", async ({
+  page,
+}) => {
+  await page.goto(ROUTER_URL);
+  await page.locator("#r-title").waitFor({ state: "visible", timeout: 30000 });
+
+  const overflow = () =>
+    page.evaluate(() => ({
+      html: getComputedStyle(document.documentElement).overflow,
+      body: getComputedStyle(document.body).overflow,
+    }));
+
+  expect(await overflow()).toEqual({ html: "hidden", body: "hidden" });
+
+  // watch 响应式：移除属性后注入的样式应被撤销
+  await page.evaluate(() =>
+    document.querySelector("o-router").removeAttribute("fix-body"),
+  );
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.documentElement).overflow !== "hidden" &&
+      getComputedStyle(document.body).overflow !== "hidden",
+    undefined,
+    { timeout: 15000 },
+  );
+});
+
 test("浏览器后退/前进驱动 app（等深恢复路由栈）/ browser back & forward drive app", async ({
   page,
 }) => {

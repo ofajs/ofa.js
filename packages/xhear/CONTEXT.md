@@ -21,7 +21,7 @@ x- 系元素移除、出现即控制台报弃用错（deprecated.mjs），实现
 packages/xhear/
 ├── AGENTS.md              开发规则（扩展缝、渲染契约、事故案例）
 ├── CONTEXT.md             本文件
-├── package.json           name: xhear, version: 9.0.0, exports ./src/base.mjs
+├── package.json           name: xhear, version: 9.0.3, exports ./src/base.mjs
 ├── src/
 │   ├── base.mjs           入口：组装 $ 对象（stanz/register/render/fn/all/frag…）
 │   ├── dollar.mjs         $ 函数本体 + $.extensions 容器
@@ -42,12 +42,13 @@ packages/xhear/
 │       ├── expr.mjs       表达式编译（with(data) 注入作用域，$event 可用）
 │       ├── compile.mjs    模板编译（binder 描述符 + markers 共享映射，见文件头注释）
 │       ├── render.mjs     渲染编排 + renderExtends 钩子 + prop/attr/class/watch 动作
+│       ├── source-locate.mjs 报错源码定位（debug：表达式原文 → 文件行列 + 代码帧）
 │       ├── condition.mjs  o-if / o-else-if / o-else 条件链（light DOM）
 │       ├── fill.mjs       o-fill 列表渲染（结构变更才整表对账 + LIS 最小移动 + 轻量行上下文 + $index 条件写 + 依赖过滤重跑）
 │       ├── inner-code.mjs o-if/o-fill 内容保护层（inner-code 包裹 + 编译缓存；首编译支持元素搬运）
 │       └── sync.mjs       sync: 双向同步动作
 └── test/
-    ├── statics/           15 个自检页（harness.mjs 零依赖渲染检查项）
+    ├── statics/           17 个自检页（harness.mjs 零依赖渲染检查项）
     └── xhear.spec.js      断言每页 N/N 通过（含每页 total 契约）
 ```
 
@@ -96,6 +97,38 @@ register: temp 字符串 → compile 纯 DOM 编译一次
           注册表取回编译原件，实例克隆不携带 JS 属性）
 销毁  ：revokeAll 沿 __revokes 撤销全部副作用（watch/事件/任务/数据引用）
 ```
+
+### 报错源码定位（`render/source-locate.mjs`）
+
+表达式求值失败时，render.mjs 的六处 errCall（快路径 3 + 兼容回退 3）
+统一经 `buildEvalError` 组装：
+固定前缀 + `$host`/`$data` 提示 + 来源文件 + 源码定位段。定位段由
+`source-locate.mjs` 产出——上层框架（ofa.js 的 `drawUrl`）用
+`registerTemplateSource(url, 文件原文)` 无条件登记页面/组件 HTML 原文，
+报错时按"表达式原文"在原文里检索，输出 `at url:line` + 带插入符的代码帧
+（插入符按列对齐，但对外只报行——正常调试看行就够）。
+
+**登记不依赖 `#debug`**（`#debug` 只管 sourcemap 生成）：否则"忘了给
+ofa.js 加 #debug"就会静默失去定位能力，而这恰恰是排错最需要它的时候。
+
+契约与边界：
+
+- 未登记源码（纯 xhear / `.mjs` 模块的内联或外指 temp）→ 定位段缺席，
+  但会补一句 `no template source registered for "…"` 说明原因（静默降级
+  会让人误以为"定位已经生效但没找到"）；固定前缀照常输出；
+- 检索前把注释、script、code 内容涂成等长空白：三者都不参与模板编译，
+  否则 JS 字符串里的同款表达式会被当成候选（code 编译期同样被保护）；
+- 标签边界必须引号感知：属性值里的 `>` / `<`（`:class="a > b"`）会让
+  "找最近 `<`、再找第一个 `>`"的朴素写法算错，同标签后面指令的定位会
+  直接失效；扫描时跳过引号内内容，`style`/`textarea`/`title` 正文按原文
+  跳过（正文里的 `<b>` 不是标签）。列号收拢到表达式首个非空白字符；
+- 同一表达式多处出现 → 全部候选（最多显示 3 处，其余计数省略），并按
+  运行时元素的标签名/id 收窄——宁可多给一行，不给错误的一行；
+- 只做文本检索定位，不改编译管线：编译是纯 DOM 的，浏览器不保留源码
+  位置，而编译入口拿到的 temp 可能来自 fetch 或内联串；同理**不要**在
+  编译产物里塞行号（实例路径与源码行号会漂移）；
+- 正常渲染零开销：登记只存字符串引用，`lines`/`masked` 索引在首次报错时
+  才构建；扫描也只在 errCall 里做一次。
 
 注意三条 DOM 规则（重构时踩过）：`template.append()` 走光子层不进
 content（moveChildren 两端归一化）；`cloneNode` 不复制 `__xt` 这类
@@ -200,7 +233,7 @@ code 保护用元素引用表回填（无需回查）。**教训：模板处理�
 **根因**：`.text` 读光 DOM textContent；组件内容在自身 shadowRoot 里，
 外部 querySelectorAll 也不穿透。
 
-**正确姿势**：`child.shadow.$(...)` 逐层取。本项目 15 个自检页的辅助
+**正确姿势**：`child.shadow.$(...)` 逐层取。本项目 17 个自检页的辅助
 函数都遵守这一点，新页面照抄即可。
 
 ### watchTick 是防抖异步的，断言前必须等

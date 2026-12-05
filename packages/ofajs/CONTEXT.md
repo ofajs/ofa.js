@@ -149,7 +149,7 @@ packages/ofajs/
 | app.html | 配置加载 + home 自动挂载（appIsReady）、goto、back、router-change 事件、olink 点击路由、forward（allowForward）、页面继承（parent 包裹）；**old cases 移植**：watchUntil 等 appIsReady、.mjs 页面模块（PAGE 类型 + 外置 temp）、页面相对 img 改写（直写/条件/命名模板三处）、动态 attr:href 的 olink 读实时地址（fix-link）、离场旧页尺寸与位置锁定（resetOldPage，含 slot 容器重排不跳位） |
 | context.html | provider 数据广播（attributes → 数据）、更新广播、dispatch 定向事件、作用域隔离、root provider 应用级提供 |
 | misc.html | inject-host 收编（光 DOM 生效 + head 去重）、match-var 样式收集；**old cases 移植**：style 内 data() 响应式（含 @media 同式多处替换）、条件注入样式的 data() |
-| source-locate.html | 页面/组件/fill 行内表达式报错定位到源文件行列（默认加载即生效，不依赖 `#debug`）：drawUrl 登记原文 + xhear source-locate 的代码帧与缺数据键提示 |
+| source-locate.html | 页面/组件/fill 行内表达式报错定位到源文件行（默认加载即生效，不依赖 `#debug`）：drawUrl 登记原文 + xhear source-locate 的代码帧 |
 | dist-host.html | dist 构建产物冒烟：经典 script 引 UMD 包、全局 \$/ofa 暴露与版本号、经典脚本注册组件渲染、包内 drill 完整加载组件（l-m → drawUrl → 注册） |
 
 old/test/cases 27 个疑难案例的归口（2026-10 移植）：

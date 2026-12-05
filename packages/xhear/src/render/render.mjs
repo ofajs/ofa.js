@@ -81,7 +81,7 @@ export const addRevoke = (target, revoke) => getRevokes(target).push(revoke);
 const buildEvalError = ({ label, data, site, el, error }) => {
   // getRenderErrorSupplementary 的返回值以 ", " 收尾，这里统一去掉再拼接
   const supplementary = getRenderErrorSupplementary(data).replace(/,\s*$/, "");
-  const detail = describeExprError({ data, site, el, error });
+  const detail = describeExprError({ data, site, el });
 
   const message = `${label}${supplementary ? `, ${supplementary}` : ""}`;
 

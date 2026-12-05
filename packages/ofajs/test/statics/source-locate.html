@@ -21,18 +21,14 @@
         "/packages/ofajs/test/statics/fixtures/comp-bad-expr.html";
 
       // 期望位置直接从夹具原文算：改夹具不会让断言过期
-      const locateInFile = async (src, lineNeedle, exprNeedle = lineNeedle) => {
+      const locateInFile = async (src, needle) => {
         const text = await fetch(src).then((res) => res.text());
         const lines = text.split("\n");
-        const index = lines.findIndex((line) => line.includes(lineNeedle));
+        const index = lines.findIndex((line) => line.includes(needle));
 
-        assert(index > -1, `夹具里找不到 ${lineNeedle} / needle not found`);
+        assert(index > -1, `夹具里找不到 ${needle} / needle not found`);
 
-        return {
-          line: index + 1,
-          column: lines[index].indexOf(exprNeedle) + 1,
-          lines,
-        };
+        return { line: index + 1, lines };
       };
 
       /** 临时接管 console.error，收集报错文本 */
@@ -65,7 +61,7 @@
           "测试页不应带 #debug（覆盖默认加载路径）/ test page must run without #debug",
         );
 
-        const prop = await locateInFile(PAGE_SRC, ':value="missingKey"', "missingKey");
+        const prop = await locateInFile(PAGE_SRC, ':value="missingKey"');
         const row = await locateInFile(PAGE_SRC, "$data.nope.value");
 
         await waitFor(() => !!customElements.get("o-page"));
@@ -80,30 +76,26 @@
           },
           // 页面级绑定与 fill 行内绑定都会报错，两条都要出现
           (text) =>
-            text.includes(`${PAGE_SRC}:${prop.line}:`) &&
-            text.includes(`${PAGE_SRC}:${row.line}:`),
+            text.includes(`${PAGE_SRC}:${prop.line}\n`) &&
+            text.includes(`${PAGE_SRC}:${row.line}\n`),
         );
 
         assert(
-          message.includes(`${PAGE_SRC}:${prop.line}:${prop.column}`),
-          `页面表达式应定位到 ${PAGE_SRC}:${prop.line}:${prop.column} / page line`,
+          message.includes(`${PAGE_SRC}:${prop.line}\n`),
+          `页面表达式应定位到 ${PAGE_SRC}:${prop.line} / page line`,
         );
         assert(
           message.includes(prop.lines[prop.line - 1].trim()),
           "代码帧应引用出错的那行原文 / frame quotes the source line",
         );
         assert(
-          message.includes(`${PAGE_SRC}:${row.line}:`),
+          message.includes(`${PAGE_SRC}:${row.line}\n`),
           "fill 行内表达式应经 $host 定位到页面文件 / fill row line",
-        );
-        assert(
-          message.includes("is not present in the render data"),
-          "缺数据键应给出提示 / missing key hint",
         );
       });
 
       test("组件文件表达式报错定位到行 / component expression error points at the line", async () => {
-        const comp = await locateInFile(COMP_SRC, ':value="paused"', "paused");
+        const comp = await locateInFile(COMP_SRC, ':value="paused"');
 
         await lm()("./fixtures/comp-bad-expr.html");
         await waitFor(() => !!customElements.get("comp-bad-expr"));
@@ -115,12 +107,12 @@
             // 同页面用例：挂载后改数据触发重跑，走真实报错路径
             ofa(el).label = "trigger";
           },
-          (text) => text.includes(`${COMP_SRC}:${comp.line}:`),
+          (text) => text.includes(`${COMP_SRC}:${comp.line}\n`),
         );
 
         assert(
-          message.includes(`${COMP_SRC}:${comp.line}:${comp.column}`),
-          `组件表达式应定位到 ${COMP_SRC}:${comp.line}:${comp.column} / component line`,
+          message.includes(`${COMP_SRC}:${comp.line}\n`),
+          `组件表达式应定位到 ${COMP_SRC}:${comp.line} / component line`,
         );
       });
 

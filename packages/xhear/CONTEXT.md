@@ -105,17 +105,17 @@ register: temp 字符串 → compile 纯 DOM 编译一次
 固定前缀 + `$host`/`$data` 提示 + 来源文件 + 源码定位段。定位段由
 `source-locate.mjs` 产出——上层框架（ofa.js 的 `drawUrl`）用
 `registerTemplateSource(url, 文件原文)` 无条件登记页面/组件 HTML 原文，
-报错时按"表达式原文"在原文里检索行列，输出 `at url:line:col` + 带插入符的
-代码帧。**登记不依赖 `#debug`**（`#debug` 只管 sourcemap 生成）：否则
-"忘了给 ofa.js 加 #debug"就会静默失去定位能力，而这恰恰是排错最需要它
-的时候。
+报错时按"表达式原文"在原文里检索，输出 `at url:line` + 带插入符的代码帧
+（插入符按列对齐，但对外只报行——正常调试看行就够）。
+
+**登记不依赖 `#debug`**（`#debug` 只管 sourcemap 生成）：否则"忘了给
+ofa.js 加 #debug"就会静默失去定位能力，而这恰恰是排错最需要它的时候。
 
 契约与边界：
 
 - 未登记源码（纯 xhear / `.mjs` 模块的内联或外指 temp）→ 定位段缺席，
   但会补一句 `no template source registered for "…"` 说明原因（静默降级
-  会让人误以为"定位已经生效但没找到"）；固定前缀与 `ReferenceError`
-  缺数据键提示照常输出；
+  会让人误以为"定位已经生效但没找到"）；固定前缀照常输出；
 - 检索前把注释、script、code 内容涂成等长空白：三者都不参与模板编译，
   否则 JS 字符串里的同款表达式会被当成候选（code 编译期同样被保护）；
 - 标签边界必须引号感知：属性值里的 `>` / `<`（`:class="a > b"`）会让

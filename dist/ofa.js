@@ -1717,7 +1717,8 @@ try{
     const lineText = expandTabs(src.lines[hit.line - 1] || "").replace(/\s+$/, "");
     const width = String(hit.line).length;
     const gutter = " ".repeat(width);
-    const at = `at ${path}:${hit.line}:${hit.column}`;
+    // 调试时看的是行；列只用于代码帧里插入符对齐
+    const at = `at ${path}:${hit.line}`;
 
     // 插入符前的显示宽度：同一行内、表达式起点之前的原始文本
     const rawPrefix = (src.lines[hit.line - 1] || "").slice(0, hit.column - 1);
@@ -1734,43 +1735,10 @@ try{
   };
 
   /**
-   * ReferenceError 专项提示：stanz 不存储 undefined，数据键缺省时 with(data)
-   * 必然 ReferenceError——这是最常见的模板报错成因，直接说清楚省一轮排查。
-   */
-  const describeReferenceHint = (data, error) => {
-    const message = error && error.message;
-
-    if (!error || error.name !== "ReferenceError" || typeof message !== "string") {
-      return "";
-    }
-
-    const match = /^([A-Za-z_$][\w$]*) is not defined/.exec(message);
-
-    if (!match) {
-      return "";
-    }
-
-    const name = match[1];
-    let inData = false;
-
-    try {
-      inData = !!data && name in data;
-    } catch {
-      inData = true;
-    }
-
-    if (inData) {
-      return "";
-    }
-
-    return `"${name}" is not present in the render data — stanz does not store undefined values; initialize it (e.g. ${name}: null).`;
-  };
-
-  /**
-   * 组装报错补充段：源码定位（若登记过） + ReferenceError 提示。
+   * 组装报错补充段：源码定位（若登记过）。
    * 返回空串表示没有可补充的信息。
    */
-  const describeExprError = ({ data, site, el, error }) => {
+  const describeExprError = ({ data, site, el }) => {
     const parts = [];
     const located = locateExpr(data, site, el);
 
@@ -1804,12 +1772,6 @@ try{
           `(the registered source of "${path}" does not contain this expression — reload if the file changed)`,
         );
       }
-    }
-
-    const hint = describeReferenceHint(data, error);
-
-    if (hint) {
-      parts.push(hint);
     }
 
     return parts.join("\n");
@@ -2307,7 +2269,7 @@ try{
   const buildEvalError = ({ label, data, site, el, error }) => {
     // getRenderErrorSupplementary 的返回值以 ", " 收尾，这里统一去掉再拼接
     const supplementary = getRenderErrorSupplementary(data).replace(/,\s*$/, "");
-    const detail = describeExprError({ data, site, el, error });
+    const detail = describeExprError({ data, site, el });
 
     const message = `${label}${supplementary ? `, ${supplementary}` : ""}`;
 

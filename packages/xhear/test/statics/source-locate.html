@@ -23,9 +23,14 @@
         '  <span :value="missingKey">a</span>',
         "  <b>{{ alsoMissing }}</b>",
         '  <i id="dup" :value="missingKey">dup</i>',
-        '  <style>.x { width: data(w + "px"); }</style>',
+        // 前置属性值里的 > / < 不能把标签边界算错
+        '  <u :title="a > b" :value="afterGt">x</u>',
+        '  <s :title="a < b" :value="afterLt">y</s>',
+        // style 正文里的 <b> 是 CSS 字符串，不是标签
+        '  <style>.x::before { content: "<b>"; width: data(w + "px"); }</style>',
         "  <script>const s = ':value=\"missingKey\"';<\/script>",
         '  <!-- <p :value="missingKey"></p> -->',
+        '  <span :value="afterStyle">z</span>',
         "</div>",
       ];
       const FIXTURE_TEXT = FIXTURE_LINES.join("\n");
@@ -67,8 +72,8 @@
         assertEqual(located.hits[0].line, 3);
         assertEqual(
           located.hits[0].column,
-          FIXTURE_LINES[2].indexOf("{{") + 3,
-          "列号对准 {{ 之后的表达式起点（含前导空格）/ expression start after {{",
+          FIXTURE_LINES[2].indexOf("alsoMissing") + 1,
+          "列号收拢到表达式首个有效字符 / column of the first non-space char",
         );
       });
 
@@ -79,7 +84,38 @@
         });
 
         assert(!!located, "应能定位到 data() 表达式 / should locate data() expression");
-        assertEqual(located.hits[0].line, 5);
+        assertEqual(located.hits[0].line, 7);
+      });
+
+      test("前置属性值含 > / < 时仍能定位 / quoted > and < keep tag bounds", async () => {
+        const gt = locateExpr(sourceData, {
+          kind: "attr",
+          name: "prop",
+          key: "value",
+          expr: "afterGt",
+        });
+        const lt = locateExpr(sourceData, {
+          kind: "attr",
+          name: "prop",
+          key: "value",
+          expr: "afterLt",
+        });
+
+        assert(!!gt && !!lt, "应能定位到含比较符属性之后的指令 / should locate");
+        assertEqual(gt.hits[0].line, 5);
+        assertEqual(lt.hits[0].line, 6);
+      });
+
+      test("style 正文里的尖括号不干扰标签扫描 / < in style text does not scramble tags", async () => {
+        const located = locateExpr(sourceData, {
+          kind: "attr",
+          name: "prop",
+          key: "value",
+          expr: "afterStyle",
+        });
+
+        assert(!!located, "应能定位到 style 之后的指令 / should locate after style");
+        assertEqual(located.hits[0].line, 10);
       });
 
       test("按运行时元素收窄候选 / candidates narrowed by element", async () => {

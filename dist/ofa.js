@@ -1325,7 +1325,7 @@ try{
     }
   };
 
-  /** 懒构建行列索引与遮蔽文本（只在第一次定位时执行一次） */
+  /** 懒构建行列索引、遮蔽文本与标签区间（只在第一次定位时执行一次） */
   const ensureIndex = (entry) => {
     if (entry.lines) {
       return entry;
@@ -1343,6 +1343,7 @@ try{
     entry.lines = lines;
     entry.lineStarts = lineStarts;
     entry.masked = maskNoise(entry.text);
+    entry.tags = buildTagRanges(entry.masked);
 
     return entry;
   };
@@ -1400,37 +1401,146 @@ try{
     return { start, length, line, column, tag };
   };
 
-  /** 取偏移所在的开始标签信息；不在开始标签内返回 null（JS 文本等噪声） */
-  const tagAt = (src, index) => {
-    const { masked } = src;
-    const lt = masked.lastIndexOf("<", index);
+  /** 表达式首尾空白在断言/插入符里没有意义，定位时收拢到第一个有效字符 */
+  const exprSpan = (expr) => {
+    const trimmed = expr.trim();
 
-    if (lt < 0) {
-      return null;
+    if (!trimmed) {
+      return { lead: 0, length: expr.length };
     }
-
-    const gt = masked.indexOf(">", lt);
-
-    if (gt !== -1 && gt < index) {
-      return null;
-    }
-
-    const match = /^<([a-zA-Z][\w:-]*)/.exec(masked.slice(lt, index + 1));
-
-    if (!match) {
-      return null;
-    }
-
-    const head = masked.slice(lt, gt === -1 ? index : gt);
-    const attrOf = (name) => {
-      const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(head);
-      return m ? m[1] ?? m[2] : "";
-    };
 
     return {
-      name: match[1].toLowerCase(),
-      id: attrOf("id"),
+      lead: expr.length - expr.replace(/^\s+/, "").length,
+      length: trimmed.length,
     };
+  };
+
+  /** 正文按纯文本处理的标签：内部可能出现 < > 但不是标签语法 */
+  const RAW_TEXT_TAGS = new Set(["style", "textarea", "title"]);
+
+  /** 取开始标签上的某个属性值（用于 id 收窄） */
+  const attrOf = (head, name) => {
+    const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(head);
+    return m ? m[1] ?? m[2] : "";
+  };
+
+  /**
+   * 扫描出全部开始标签的区间（引号感知）。
+   *
+   * 不能简单用 lastIndexOf("<") / indexOf(">")：属性值里的 `>`、`<`
+   * （如 :class="a > b"）会把标签边界算错，导致后面同标签上的指令定位失败。
+   * 这里线性扫一遍，属性值内的引号包住的内容原样跳过。
+   */
+  const buildTagRanges = (masked) => {
+    const ranges = [];
+    const len = masked.length;
+    let i = 0;
+
+    while (i < len) {
+      const lt = masked.indexOf("<", i);
+
+      if (lt === -1) {
+        break;
+      }
+
+      const next = masked[lt + 1];
+
+      // 注释/声明/闭合标签，以及正文里落单的 "<"
+      if (next === "!" || next === "?" || next === "/") {
+        i = lt + 1;
+        continue;
+      }
+
+      const nameMatch = /^<([a-zA-Z][\w:-]*)/.exec(masked.slice(lt, lt + 64));
+
+      if (!nameMatch) {
+        i = lt + 1;
+        continue;
+      }
+
+      const tagName = nameMatch[1].toLowerCase();
+      let j = lt + nameMatch[0].length;
+      let quote = "";
+      let end = -1;
+
+      for (; j < len; j++) {
+        const ch = masked[j];
+
+        if (quote) {
+          if (ch === quote) {
+            quote = "";
+          }
+          continue;
+        }
+
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+
+        if (ch === ">") {
+          end = j;
+          break;
+        }
+
+        if (ch === "<") {
+          // 标签没闭合（输入残缺），退回从下一个 < 重新扫描
+          break;
+        }
+      }
+
+      if (end === -1) {
+        i = lt + 1;
+        continue;
+      }
+
+      ranges.push({
+        start: lt,
+        end,
+        name: tagName,
+        head: masked.slice(lt, end),
+      });
+
+      i = end + 1;
+
+      // style/textarea/title 的正文按原文跳过，避免其中的 < 被误认成标签
+      if (RAW_TEXT_TAGS.has(tagName)) {
+        const close = new RegExp(`</${tagName}\\s*>`, "i").exec(
+          masked.slice(i),
+        );
+
+        if (close) {
+          i += close.index + close[0].length;
+        }
+      }
+    }
+
+    return ranges;
+  };
+
+  /** 取偏移所在的开始标签信息；正文位置返回 null（标签区间二分查找） */
+  const tagAt = (src, index) => {
+    const ranges = src.tags || (src.tags = buildTagRanges(src.masked));
+    let low = 0;
+    let high = ranges.length - 1;
+
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      const range = ranges[mid];
+
+      if (index < range.start) {
+        high = mid - 1;
+      } else if (index > range.end) {
+        low = mid + 1;
+      } else {
+        return {
+          name: range.name,
+          id: attrOf(range.head, "id"),
+        };
+      }
+    }
+
+    return null;
   };
 
   /** 属性指令表达式（:prop / attr:name / on:click …）的全部出现位置 */
@@ -1460,8 +1570,9 @@ try{
       }
 
       // 值在本行内的起点：匹配尾巴是「值 + 闭合引号」
+      const span = exprSpan(expr);
       const valueStart = match.index + match[0].length - raw.length - 1;
-      hits.push(toHit(src, valueStart, expr.length, tag));
+      hits.push(toHit(src, valueStart + span.lead, span.length, tag));
     }
 
     return hits;
@@ -1487,7 +1598,8 @@ try{
       }
 
       // 标记节点从 {{ 之后开始，源码里的 {{ 是两个字符
-      hits.push(toHit(src, match.index + 2, expr.length));
+      const span = exprSpan(expr);
+      hits.push(toHit(src, match.index + 2 + span.lead, span.length));
     }
 
     return hits;
@@ -1499,8 +1611,10 @@ try{
     const hits = [];
     let index = src.masked.indexOf(needle);
 
+    const span = exprSpan(expr);
+
     while (index > -1) {
-      hits.push(toHit(src, index + 5, expr.length));
+      hits.push(toHit(src, index + 5 + span.lead, span.length));
       index = src.masked.indexOf(needle, index + needle.length);
     }
 

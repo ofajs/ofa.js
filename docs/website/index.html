@@ -18,7 +18,6 @@
       } catch {}
     </script>
     <script src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/boot/st-boot.js"></script>
-    <script src="./analytics.js"></script>
     <style>
       * {
         box-sizing: border-box;
@@ -291,6 +290,19 @@
           localStorage.setItem("ofa-site-locale", match[1]);
         } catch {}
       });
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-7L1TCCJZT6"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-7L1TCCJZT6");
     </script>
   </head>
   <body>

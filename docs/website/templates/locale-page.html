@@ -33,7 +33,6 @@
       } catch {}
     </script>
     <script src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/boot/st-boot.js"></script>
-    <script src="{{SITE}}/analytics.js"></script>
     <noscript><style>#site-loading { display: none; }</style></noscript>
     <style>
       html,
@@ -96,6 +95,19 @@
       }
 
     </style>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-7L1TCCJZT6"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-7L1TCCJZT6");
+    </script>
   </head>
   <body>
     <div id="site-loading" role="status" aria-live="polite">

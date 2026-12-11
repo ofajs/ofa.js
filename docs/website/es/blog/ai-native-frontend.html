@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Por qué ofa.js encaja en el desarrollo frontend de la era de la IA — ofa.js</title>
+    <meta name="description" content="Sin capa intermedia de compilación, la IA edita HTML, refresca el navegador y verifica el DOM real. Cómo se compara el flujo de trabajo con IA en ofa.js, React y Vue." />
+    <meta name="theme-color" content="#1a1c1e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Por qué ofa.js encaja en el desarrollo frontend de la era de la IA — ofa.js" />
+    <meta property="og:description" content="Sin capa intermedia de compilación, la IA edita HTML, refresca el navegador y verifica el DOM real. Cómo se compara el flujo de trabajo con IA en ofa.js, React y Vue." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="../../styles/loading.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script>
+      // 首次访问默认深色；可在顶部切换白天 / 黑夜 / 跟随系统（尊重已有偏好）
+      try {
+        if (!localStorage.getItem("st-theme-mode"))
+          localStorage.setItem("st-theme-mode", "dark");
+      } catch {}
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/boot/st-boot.js"></script>
+    <noscript><style>#site-loading { display: none; }</style></noscript>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--md-sys-color-surface, #111318);
+        color: var(--md-sys-color-on-surface, #e2e2e9);
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      body {
+        font-family:
+          "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      o-app,
+      o-page {
+        display: block;
+        min-height: 100vh;
+      }
+      noscript {
+        display: block;
+        padding: 48px 24px;
+        text-align: center;
+        color: #c3c7cf;
+      }
+
+      /* 首屏 critical：只保定位/尺寸/遮罩，装饰样式在 styles/loading.css */
+      #site-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        background: var(--md-sys-color-surface, #111318);
+        color: var(--md-sys-color-on-surface, #e2e2e9);
+        transition: opacity 0.22s ease;
+      }
+
+      #site-loading.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .site-loading-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .site-loading-logo {
+        display: block;
+        width: auto;
+        height: 17px;
+      }
+
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-7L1TCCJZT6"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-7L1TCCJZT6");
+    </script>
+  </head>
+  <body>
+    <div id="site-loading" role="status" aria-live="polite">
+      <div class="site-loading-inner">
+        <div class="site-loading-brand" aria-hidden="true">
+          <img class="site-loading-logo" src="../../assets/logo.svg" width="28" height="30" alt="" />
+          <span class="site-loading-wordmark">ofa<span>.js</span></span>
+        </div>
+        <div class="site-loading-bar" aria-hidden="true"></div>
+        <div class="site-loading-label">
+          <span class="site-loading-label-zh">正在加载</span>
+          <span class="site-loading-label-tcn">正在載入</span>
+          <span class="site-loading-label-ja">読み込み中</span>
+          <span class="site-loading-label-es">Cargando</span>
+          <span class="site-loading-label-en">Loading</span>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      SCSR 契约：本文件既是完整文档，也是页面模块的源文件。
+      页面内容内联在 o-app 的 template[page] 中，scsr 接管后把当前 URL
+      收编为 o-page，站内跳转使用真实路径。
+    -->
+    <o-app src="../../app.mjs">
+      <template page>
+
+  <link rel="stylesheet" href="../../styles/site.css" />
+  <link rel="stylesheet" href="../../styles/blog.css" />
+
+  <main class="article-page">
+    <a class="article-back" olink href="./">← Volver al blog</a>
+
+    <article class="article-body">
+      <p class="article-kicker">Ingeniería · Flujo de trabajo con IA</p>
+      <h1>Por qué ofa.js encaja<br />en el desarrollo frontend de la era de la IA</h1>
+      <p class="article-lead">
+        La IA escribe código más rápido que nunca. Lo que frena la entrega es la
+        cantidad de capas que hay entre «código escrito» y «resultado visible».
+        ofa.js elimina la capa de compilación y deja que la IA trabaje directamente
+        con el navegador.
+      </p>
+
+      <div class="article-meta">
+        <span>2026-12-11</span>
+        <span>10 min de lectura</span>
+        <span>IA · sin compilación · flujo de trabajo frontend</span>
+      </div>
+
+      <div class="article-tags" aria-label="Temas">
+        <span>Flujo de trabajo con IA</span>
+        <span>sin compilación</span>
+        <span>HTML</span>
+        <span>React / Vue</span>
+      </div>
+
+      <p>
+        Durante la última década, la ingeniería frontend ha consistido en gran medida
+        en convertir el código fuente en algo que el navegador pueda ejecutar: compilar
+        JSX, compilar SFC, transpilar TypeScript, empaquetar módulos, procesar estilos
+        y, por último, desplegar la salida de la compilación.
+      </p>
+      <p>
+        Esa cadena funciona bien para equipos grandes y productos complejos. Pero también
+        introduce una capa intermedia. Cuando la IA escribe la mayor parte del código,
+        esa capa intermedia se convierte en la parte más costosa del bucle de
+        retroalimentación.
+      </p>
+
+      <h2>1. El cuello de botella de la IA es la verificación, no la generación</h2>
+      <p>
+        El coste de generar código cae a toda velocidad. La velocidad de entrega la
+        determina ahora esta cadena:
+      </p>
+      <pre><code>generate code → install deps → compile / bundle → start server → open browser → inspect → fix</code></pre>
+      <p>
+        Cada capa añade otro modo de fallo: instalación de dependencias, conflictos de
+        versiones, errores de configuración de la compilación, desajustes de source map,
+        cachés obsoletas. La IA tiene que arreglar la compilación antes de poder arreglar
+        el producto, incluso cuando el error de compilación no tiene nada que ver con la
+        página que quería el usuario.
+      </p>
+      <p>
+        Peor aún: la IA no está mirando el resultado real de la ejecución. Tiene que
+        razonar a la vez sobre el código fuente, las reglas del compilador y las tripas
+        del framework, lo que alarga de forma natural la depuración.
+      </p>
+
+      <h2>2. Qué significa «sin capa intermedia» en ofa.js</h2>
+      <p>
+        ofa.js tiene una restricción central:
+        <strong>un archivo HTML es un componente o una página, y el navegador lo ejecuta directamente.</strong>
+        Eso no significa «sin ingeniería». Significa que no hay una segunda compilación
+        de la salida de la ingeniería.
+      </p>
+      <ul>
+        <li>Los componentes y las páginas se escriben en HTML, CSS y JavaScript nativos.</li>
+        <li>Los módulos se cargan con ESM nativo y <code>&lt;l-m&gt;</code>.</li>
+        <li>La sintaxis de plantillas vive en el HTML; no hay un paso de compilación de JSX ni de SFC.</li>
+        <li>Las páginas SCSR pueden desplegarse como rutas estáticas reales.</li>
+        <li>No hay una capa de compilación con bundler, Babel, Vite ni Webpack.</li>
+      </ul>
+      <p>
+        Para ser precisos: ofa.js sigue siendo un framework, con su runtime, su
+        reactividad y su enrutamiento. «Sin capa intermedia» significa
+        <strong>sin capa intermedia de compilación</strong>, no «sin abstracción».
+        Lo que recibe el navegador es el mismo código fuente que la IA y las personas
+        pueden leer, editar y verificar.
+      </p>
+
+      <h2>3. Un bucle de retroalimentación directo para la IA</h2>
+      <p>
+        Con ofa.js, el flujo de trabajo se reduce a:
+      </p>
+      <pre><code>write HTML → refresh browser → inspect DOM / console → edit HTML</code></pre>
+      <p>
+        Sin instalar dependencias, sin esperas de compilación, sin caché de compilación
+        y sin diferencias entre el código fuente y el artefacto. La IA puede inspeccionar
+        el Shadow DOM real, los eventos, las peticiones de red y los errores, y después
+        editar un archivo y refrescar para verificarlo.
+      </p>
+      <p>
+        Una página mínima cabe en un solo archivo:
+      </p>
+      <pre class="code-sample"><code><span class="tok-tag">&lt;template page&gt;</span>
+  <span class="tok-tag">&lt;h1&gt;</span>Hello, {{name}}<span class="tok-tag">&lt;/h1&gt;</span>
+  <span class="tok-tag">&lt;button</span> <span class="tok-attr">on:click</span>=<span class="tok-string">"count++"</span><span class="tok-tag">&gt;</span>Clicked {{count}} times<span class="tok-tag">&lt;/button&gt;</span>
+
+  <span class="tok-tag">&lt;script&gt;</span>
+    export default async () =&gt; ({
+      data: { name: "ofa.js", count: 0 },
+    });
+  <span class="tok-tag">&lt;/script&gt;</span>
+<span class="tok-tag">&lt;/template&gt;</span></code></pre>
+      <p>
+        Nada tiene que traducir esto a otra forma. La IA ve este archivo; el navegador
+        ve este archivo. Una edición y un refresco dan como resultado la versión final.
+        No hay ningún compilador reescribiendo el código fuente por el medio.
+      </p>
+
+      <h2>4. El flujo de trabajo con IA frente a React y Vue</h2>
+      <p>
+        Tanto React como Vue pueden ejecutarse sin una compilación completa mediante un
+        CDN, y los proyectos reales cuentan con sistemas de ingeniería maduros. La
+        comparación que sigue trata sobre <strong>flujos de trabajo típicos de proyecto</strong>,
+        no sobre si una compilación es teóricamente opcional.
+      </p>
+
+      <table class="article-table">
+        <thead>
+          <tr><th>Dimensión</th><th>ofa.js</th><th>Proyecto React típico</th><th>Proyecto Vue típico</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Origen</td><td>HTML + JS nativo</td><td>JSX / TSX</td><td>SFC / TS</td></tr>
+          <tr><td>Antes de ejecutarse en el navegador</td><td>Se carga directamente</td><td>Babel / SWC + empaquetado</td><td>Compilador de SFC + empaquetado</td></tr>
+          <tr><td>Bucle de retroalimentación de la IA</td><td>editar → refrescar</td><td>editar → compilar → ejecutar</td><td>editar → compilar → empaquetar → ejecutar</td></tr>
+          <tr><td>Objetivo de depuración</td><td>Código fuente / DOM real</td><td>Código fuente + source map + capa del framework</td><td>Código fuente + salida compilada + capa del framework</td></tr>
+          <tr><td>Despliegue</td><td>Archivos estáticos</td><td>Salida de la compilación</td><td>Salida de la compilación</td></tr>
+          <tr><td>Ecosistema y herramientas de tipado</td><td>Más pequeño y ligero</td><td>Muy maduro</td><td>Muy maduro</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        Esto no es un argumento de que React o Vue sean malos. Tienen ecosistemas
+        enormes, SSR maduro, herramientas de tipado y años de experiencia de equipo.
+        Pero cuando la tarea es «conseguir que la IA produzca en una hora una página
+        que funcione y se pueda verificar», cada capa de compilación adicional añade
+        otro cambio de contexto y otro punto de fallo.
+      </p>
+
+      <h2>5. Por qué esto importa para la IA</h2>
+      <p>
+        La IA necesita <strong>una verdad de referencia verificable</strong>. Necesita
+        saberlo rápido: ¿se renderizó la página? ¿se enlazó el evento? ¿se actualizaron
+        los datos? ¿dónde se produjo el error?
+      </p>
+      <p>
+        ofa.js reduce esas preguntas al propio navegador:
+      </p>
+      <ul>
+        <li><strong>El resultado es el código fuente</strong>: el archivo que edita la IA es el que ejecuta el navegador, sin diferencias respecto a ningún artefacto.</li>
+        <li><strong>El camino del error es corto</strong>: los errores de la consola apuntan a los archivos de la página, no primero a una cadena de compilación.</li>
+        <li><strong>Es automatizable</strong>: Playwright y DevTools pueden manejar directamente el DOM y las páginas reales.</li>
+        <li><strong>El cambio es local</strong>: un componente es un archivo; la IA no necesita reconstruir todo un grafo de dependencias.</li>
+        <li><strong>El despliegue es sencillo</strong>: basta con un servidor estático; no hace falta ningún runtime de Node.js.</li>
+      </ul>
+      <p>
+        En conjunto, estas propiedades crean un bucle corto de «generar → ejecutar →
+        observar → corregir» en lugar de un bucle largo de «generar → arreglar la
+        compilación → arreglar las dependencias → ejecutar → arreglar el producto».
+      </p>
+
+      <h2>6. Dónde encaja y dónde no</h2>
+      <p>
+        ofa.js resulta especialmente útil para:
+      </p>
+      <ul>
+        <li>páginas, prototipos, herramientas internas y páginas de campaña generadas por IA;</li>
+        <li>documentación, blogs, sitios de marketing y otros sitios centrados en lo estático;</li>
+        <li>microfrontends, componentes independientes y aplicaciones desplegables por separado;</li>
+        <li>flujos de trabajo automatizados en los que la IA verifica y corrige su propia salida.</li>
+      </ul>
+      <p>
+        Si un proyecto depende en gran medida del ecosistema de React o Vue, de un SSR
+        complejo, de una biblioteca de componentes ya existente o de herramientas de
+        tipado concretas, lo habitual es que resulte más práctico seguir con esos
+        frameworks. Elegir ofa.js no es una guerra de frameworks; es una cuestión de si
+        el flujo de trabajo se presta a la verificación directa por parte de la IA.
+      </p>
+
+      <h2>La conclusión</h2>
+      <p>
+        Un framework frontend de la era de la IA no debería juzgarse solo por su
+        rendimiento en tiempo de ejecución o por el número de API. También debería
+        juzgarse por <strong>la distancia entre una idea y un resultado verificable</strong>.
+      </p>
+      <p>
+        ofa.js responde eliminando la capa de compilación y dejando que la IA trabaje
+        directamente con HTML, el navegador y el DOM real. Si el resultado está mal,
+        refresca y corrige el archivo, sin tener que sospechar primero del compilador,
+        del empaquetador ni del árbol de dependencias.
+      </p>
+      <p>
+        Esto no significa que todos los proyectos deban migrar mañana. Significa que,
+        cuando la IA se convierte en la desarrolladora principal,
+        <strong>el camino de verificación más corto se convierte en una ventaja fundamental</strong>.
+        No compilar no es solo una característica de la experiencia de desarrollo; es
+        infraestructura para los flujos de trabajo con IA.
+      </p>
+
+      <p class="article-end">
+        Para probarlo, empieza por el
+        <a olink href="../../tutorial/">tutorial</a> o por la
+        <a olink href="../../docs/">documentación</a>.
+      </p>
+    </article>
+  </main>
+
+  <script>
+    export const parent = "../layout.html";
+  </script>
+
+      </template>
+    </o-app>
+
+    <noscript>Esta página requiere JavaScript para ejecutar ofa.js.</noscript>
+
+    <script type="module" src="../../boot.js"></script>
+  </body>
+</html>

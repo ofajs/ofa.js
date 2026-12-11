@@ -85,14 +85,13 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 16px;
-        width: min(260px, 70vw);
+        gap: 12px;
       }
 
       .site-loading-logo {
         display: block;
         width: auto;
-        height: 30px;
+        height: 17px;
       }
 
     </style>
@@ -119,11 +118,11 @@
         </div>
         <div class="site-loading-bar" aria-hidden="true"></div>
         <div class="site-loading-label">
-          <span class="site-loading-label-zh">正在加载页面…</span>
-          <span class="site-loading-label-tcn">正在載入頁面…</span>
-          <span class="site-loading-label-ja">ページを読み込み中…</span>
-          <span class="site-loading-label-es">Cargando página…</span>
-          <span class="site-loading-label-en">Loading page…</span>
+          <span class="site-loading-label-zh">正在加载</span>
+          <span class="site-loading-label-tcn">正在載入</span>
+          <span class="site-loading-label-ja">読み込み中</span>
+          <span class="site-loading-label-es">Cargando</span>
+          <span class="site-loading-label-en">Loading</span>
         </div>
       </div>
     </div>
@@ -138,11 +137,148 @@
 
   <link rel="stylesheet" href="../styles/site.css" />
   <l-m src="../components/demo-counter.html"></l-m>
+  <l-m src="../components/ai-chat-demo.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/button/button.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/button/icon-button.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/code/code.html"></l-m>
 
   <main class="main">
+      <div class="home-context-bar">
+        <div class="home-context-inner">
+          <div class="home-context-current">
+            <span class="home-context-dot"></span>
+            <strong>{{view === 'ai' ? site.homeView.ai : site.homeView.human}}</strong>
+            <span class="home-context-hint">{{view === 'ai' ? site.homeView.aiHint : site.homeView.humanHint}}</span>
+          </div>
+          <button class="home-context-switch" type="button" on:click="setView(view === 'ai' ? 'human' : 'ai')">
+            {{view === 'ai' ? site.homeView.toHuman : site.homeView.toAi}} →
+          </button>
+        </div>
+      </div>
+
+      <div class="home-view home-view-ai" class:active="view === 'ai'">
+        <section class="ai-home-hero">
+          <div class="ai-home-copy">
+            <span class="kicker">{{site.aiHome.kicker}}</span>
+            <h1>{{site.aiHome.title}}</h1>
+            <p>{{site.aiHome.lead}}</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" on:click="copySkill">
+                {{site.aiHome.ctaSkill}}
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+                </svg>
+              </button>
+              <a class="btn btn-ghost" olink href="./blog/ai-native-frontend.html">{{site.aiHome.ctaArticle}}</a>
+            </div>
+            <a class="ai-home-tutorial" olink href="./tutorial/">{{site.aiHome.ctaTutorial}} →</a>
+          </div>
+
+          <div class="ai-home-demo">
+            <ai-chat-demo></ai-chat-demo>
+          </div>
+        </section>
+
+        <section class="ai-era" id="ai-era">
+          <div class="ai-era-head" data-reveal>
+            <div>
+              <span class="kicker">{{site.ai.kicker}}</span>
+              <h2>{{site.ai.heading}}</h2>
+            </div>
+            <p>{{site.ai.lead}}</p>
+          </div>
+
+          <div class="ai-era-grid">
+            <div class="ai-era-points">
+              <article class="ai-era-point" data-reveal>
+                <span class="ai-era-no">01</span>
+                <h3>{{site.ai.points.one.title}}</h3>
+                <p>{{site.ai.points.one.desc}}</p>
+              </article>
+              <article class="ai-era-point" data-reveal style="--d: 60ms">
+                <span class="ai-era-no">02</span>
+                <h3>{{site.ai.points.two.title}}</h3>
+                <p>{{site.ai.points.two.desc}}</p>
+              </article>
+              <article class="ai-era-point" data-reveal style="--d: 120ms">
+                <span class="ai-era-no">03</span>
+                <h3>{{site.ai.points.three.title}}</h3>
+                <p>{{site.ai.points.three.desc}}</p>
+              </article>
+            </div>
+
+            <div class="ai-era-loop" data-reveal style="--d: 80ms">
+              <div class="ai-loop ai-loop-fast">
+                <span class="ai-loop-label">{{site.ai.loopTitle}}</span>
+                <strong>{{site.ai.loopSteps}}</strong>
+              </div>
+              <div class="ai-loop ai-loop-slow">
+                <span class="ai-loop-label">{{site.ai.buildTitle}}</span>
+                <strong>{{site.ai.buildSteps}}</strong>
+              </div>
+            </div>
+          </div>
+
+          <a class="btn btn-primary ai-era-cta" olink href="./blog/ai-native-frontend.html">
+            {{site.ai.cta}}
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+        </section>
+
+        <section class="ai-home-compare">
+          <div class="ai-home-section-head" data-reveal>
+            <span class="kicker">{{site.aiHome.compareKicker}}</span>
+            <h2>{{site.aiHome.compareTitle}}</h2>
+            <p>{{site.aiHome.compareLead}}</p>
+          </div>
+          <div class="ai-compare-grid">
+            <article class="ai-compare-card is-fast" data-reveal>
+              <span class="ai-compare-name">ofa.js</span>
+              <strong>HTML → Browser</strong>
+              <p>{{site.aiHome.compareOfa}}</p>
+            </article>
+            <article class="ai-compare-card" data-reveal style="--d: 60ms">
+              <span class="ai-compare-name">React</span>
+              <strong>JSX → Build → Browser</strong>
+              <p>{{site.aiHome.compareReact}}</p>
+            </article>
+            <article class="ai-compare-card" data-reveal style="--d: 120ms">
+              <span class="ai-compare-name">Vue</span>
+              <strong>SFC → Compile → Build</strong>
+              <p>{{site.aiHome.compareVue}}</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="ai-home-agents">
+          <div>
+            <span class="kicker">{{site.aiHome.agentKicker}}</span>
+            <h2>{{site.aiHome.agentTitle}}</h2>
+            <p>{{site.aiHome.agentLead}}</p>
+          </div>
+          <div class="ai-agent-panel">
+            <button class="btn btn-primary" type="button" on:click="copySkill">{{site.aiHome.agentCopy}}</button>
+            <span class="ai-agent-url">{{skillUrl}}</span>
+            <div class="ai-agent-install">
+              <span>{{site.aiHome.agentInstall}}</span>
+              <code>unzip .agents/skills/ofajs-docs.zip -d .agents/skills</code>
+            </div>
+          </div>
+        </section>
+        <section class="home-view-bottom">
+          <h2>{{site.homeView.bottomTitle}}</h2>
+          <p>{{site.homeView.bottomAiLead}}</p>
+          <button class="btn btn-primary" type="button" on:click="setViewFromBottom('human')">
+            {{site.homeView.toHuman}} →
+          </button>
+        </section>
+
+      </div>
+
+      <div class="home-view home-view-human" class:active="view === 'human'">
       <!-- ============ HERO ============ -->
       <section class="hero" id="top">
         <div class="hero-inner">
@@ -565,7 +701,7 @@
           <article class="step" data-reveal>
             <span class="step-no">STEP 01</span>
             <h3>引入 ofa.js</h3>
-            <p>複製 v5 的 mjs 地址即可使用，沒有依賴，沒有構建。</p>
+            <p>引入 ofa.js，並用 o-page 加載下一步的頁面模塊。</p>
             <st-code
               frame
               lang="html"
@@ -577,6 +713,7 @@
   type="module"
   src="https://cdn.jsdelivr.net/gh/ofajs/ofa.js@5/dist/ofa.min.mjs"
 ></script>
+<o-page src="./page.html"></o-page>
               </textarea>
             </st-code>
           </article>
@@ -584,11 +721,11 @@
           <article class="step" data-reveal style="--d: 70ms">
             <span class="step-no">STEP 02</span>
             <h3>寫一個頁面</h3>
-            <p>模板、樣式、邏輯寫在同一個文件裡，保存即可運行。</p>
+            <p>新建 page.html，模板、樣式、邏輯寫在同一個文件裡，保存即可運行。</p>
             <st-code
               frame
               lang="html"
-              title="index.html"
+              title="page.html"
               style="--st-code-radius: var(--md-sys-shape-corner-lg);"
               :code="codePage"
             ></st-code>
@@ -597,7 +734,7 @@
           <article class="step" data-reveal style="--d: 140ms">
             <span class="step-no">STEP 03</span>
             <h3>打開瀏覽器</h3>
-            <p>把文件放進任意靜態目錄，用瀏覽器打開——完成了。</p>
+            <p>把 index.html 放進任意靜態目錄，啟動靜態服務器後用瀏覽器打開——完成了。</p>
             <st-code
               frame
               lang="js"
@@ -796,6 +933,14 @@
           </div>
         </div>
       </section>
+      <section class="home-view-bottom home-view-bottom-human">
+        <h2>{{site.homeView.bottomTitle}}</h2>
+        <p>{{site.homeView.bottomHumanLead}}</p>
+        <button class="btn btn-primary" type="button" on:click="setViewFromBottom('ai')">
+          {{site.homeView.toAi}} →
+        </button>
+      </section>
+      </div>
     </main>
 
   <div class="toast" class:show="toastVisible" role="status" aria-live="polite">

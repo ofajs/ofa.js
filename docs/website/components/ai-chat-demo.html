@@ -1,0 +1,924 @@
+<template component>
+  <style>
+    :host {
+      display: block;
+      min-width: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .chat {
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 30%, var(--md-sys-color-outline-variant, #43474e));
+      border-radius: var(--md-sys-shape-corner-lg, 16px);
+      background: var(--md-sys-color-surface-container-low, #1b1b1f);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+    }
+
+    .chat-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      color: var(--md-sys-color-on-surface, #e2e2e9);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chat-head .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--md-sys-color-primary, #a2c9ff);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 14%, transparent);
+    }
+
+    .chat-head .model {
+      margin-left: auto;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .msg.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      border-radius: 50%;
+      background: var(--md-sys-color-surface-container-high, #272a2f);
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .msg.ai .avatar {
+      border-color: color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 45%, var(--md-sys-color-outline-variant, #43474e));
+      color: var(--md-sys-color-primary, #a2c9ff);
+    }
+
+    .bubble {
+      max-width: calc(100% - 36px);
+      min-width: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      border-radius: 3px 12px 12px 12px;
+      background: var(--md-sys-color-surface-container-high, #272a2f);
+      color: var(--md-sys-color-on-surface, #e2e2e9);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .msg.user .bubble {
+      border-color: transparent;
+      border-radius: 12px 3px 12px 12px;
+      background: var(--md-sys-color-primary, #a2c9ff);
+      color: var(--md-sys-color-on-primary, #00315f);
+    }
+
+    .bubble p {
+      min-height: 1.6em;
+      margin: 0;
+    }
+
+    .msg.ai {
+      opacity: 0;
+      transform: translateY(7px);
+      pointer-events: none;
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .msg.ai.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .caret {
+      display: none;
+      width: 1px;
+      height: 1em;
+      margin-left: 2px;
+      background: currentColor;
+      vertical-align: -0.14em;
+      animation: caret-blink 0.9s steps(1) infinite;
+    }
+
+    .caret.show {
+      display: inline-block;
+    }
+
+    @keyframes caret-blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .code-toggle {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 9px;
+      border: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font: inherit;
+      font-family: var(--mono, monospace);
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .code-toggle:hover {
+      border-color: var(--md-sys-color-primary, #a2c9ff);
+      color: var(--md-sys-color-primary, #a2c9ff);
+    }
+
+    .code-toggle .chevron {
+      display: block;
+      flex: none;
+      width: 15px;
+      height: 15px;
+      transition: transform 0.32s ease;
+    }
+
+    .code-toggle.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .code-wrap {
+      display: none;
+      max-height: 0;
+      margin-top: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease,
+        margin-top 0.36s ease;
+    }
+
+    .code-wrap.open {
+      max-height: 400px;
+      margin-top: 8px;
+      overflow: auto;
+      opacity: 1;
+    }
+
+    .real-code {
+      max-height: 385px;
+      margin: 0;
+      overflow: auto;
+      padding: 10px 11px;
+      border: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest, #0f0f13) 75%, transparent);
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 9.5px;
+      line-height: 1.55;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .tok-tag { color: #7ee787; }
+    .tok-attr { color: #79c0ff; }
+    .tok-string { color: #a5d6ff; }
+    .tok-key { color: #d2a8ff; }
+
+    .live {
+      display: none;
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 35%, var(--md-sys-color-outline-variant, #43474e));
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 8%, var(--md-sys-color-surface-container-high, #272a2f));
+    }
+
+    .msg.ai.ready .code-toggle {
+      display: flex;
+    }
+
+    .msg.ai.ready .code-wrap {
+      display: block;
+    }
+
+    .msg.ai.ready .live {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      animation: module-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes module-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .generating {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 9.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .generating.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--md-sys-color-outline-variant, #43474e);
+      border-top-color: var(--md-sys-color-primary, #a2c9ff);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .live-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 8.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .live-head i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--md-sys-color-primary, #a2c9ff);
+    }
+
+    .reaction {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 126px;
+      margin-top: 8px;
+      padding: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      border-radius: 10px;
+      background: var(--md-sys-color-surface-container, #1f1f23);
+      color: var(--md-sys-color-on-surface, #e2e2e9);
+      text-align: center;
+      cursor: pointer;
+      transition:
+        background 0.16s ease,
+        border-color 0.16s ease,
+        transform 0.16s ease;
+    }
+
+    .reaction:active {
+      transform: scale(0.985);
+    }
+
+    .reaction.waiting {
+      border-color: #9a6700;
+      background: #4a3400;
+      color: #ffe0a3;
+    }
+
+    .reaction.ready {
+      border-color: #51cf66;
+      background: #1b5e20;
+      color: #ebffed;
+    }
+
+    .reaction.early {
+      border-color: #ff8787;
+      background: #5c1f1f;
+      color: #ffe3e3;
+    }
+
+    .reaction.result {
+      border-color: color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 55%, var(--md-sys-color-outline-variant, #43474e));
+      background: color-mix(in srgb, var(--md-sys-color-primary, #a2c9ff) 14%, var(--md-sys-color-surface-container, #1f1f23));
+    }
+
+    .reaction-status {
+      color: currentColor;
+      font-family: var(--mono, monospace);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    .reaction-value {
+      margin-top: 7px;
+      color: currentColor;
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .reaction-hint {
+      margin-top: 7px;
+      color: currentColor;
+      font-size: 10px;
+      line-height: 1.45;
+      opacity: 0.76;
+    }
+
+    .reaction-best {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .reaction-best strong {
+      color: var(--md-sys-color-on-surface, #e2e2e9);
+      font-weight: 500;
+    }
+
+    .reaction-best button {
+      margin-left: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font: inherit;
+      font-size: 9px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .chat-foot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-top: 1px solid var(--md-sys-color-outline-variant, #43474e);
+      color: var(--md-sys-color-on-surface-variant, #c3c7cf);
+      font-family: var(--mono, monospace);
+      font-size: 8.5px;
+      letter-spacing: 0.03em;
+    }
+
+    .chat-foot .spark {
+      color: var(--md-sys-color-primary, #a2c9ff);
+      font-size: 11px;
+    }
+
+    @media (max-width: 700px) {
+      .bubble {
+        max-width: calc(100% - 34px);
+      }
+
+    }
+  </style>
+
+  <div class="chat">
+    <div class="chat-head">
+      <span class="dot"></span>
+      <span>AI · ofa.js</span>
+      <span class="model">Agent workspace</span>
+    </div>
+
+    <div class="chat-body">
+      <div class="msg user">
+        <span class="avatar">YOU</span>
+        <div class="bubble"><p>{{typedPrompt}}<span class="caret" class:show="userTyping"></span></p></div>
+      </div>
+
+      <div class="msg ai" class:visible="replyVisible" class:ready="readyToRun">
+        <span class="avatar">AI</span>
+        <div class="bubble">
+          <p>{{typedReply}}<span class="caret" class:show="aiTyping"></span></p>
+
+          <div class="generating" class:show="generating">
+            <span class="spinner"></span>
+            <span>{{labels.generating}}</span>
+          </div>
+
+          <button class="code-toggle" class:open="codeOpen" type="button" on:click="toggleCode">
+            <span>{{codeOpen ? labels.codeHide : labels.codeShow}}</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <div class="code-wrap" class:open="codeOpen">
+            <pre class="real-code"><code><span class="tok-tag">&lt;template page&gt;</span>
+  <span class="tok-tag">&lt;button</span> <span class="tok-attr">on:click</span>=<span class="tok-string">"hit"</span><span class="tok-tag">&gt;</span>&#123;&#123;status&#125;&#125;<span class="tok-tag">&lt;/button&gt;</span>
+  <span class="tok-tag">&lt;p&gt;</span>&#123;&#123;reaction&#125;&#125; ms<span class="tok-tag">&lt;/p&gt;</span>
+  <span class="tok-tag">&lt;script&gt;</span>
+    <span class="tok-key">export default</span> async () =&gt; (&#123;
+      data: &#123; status: <span class="tok-string">"Start"</span>, reaction: 0, ready: <span class="tok-key">false</span>, t: 0 &#125;,
+      proto: &#123;
+        <span class="tok-attr">hit</span>() &#123;
+          <span class="tok-key">if</span> (<span class="tok-key">this</span>.ready) &#123;
+            <span class="tok-key">this</span>.reaction = Math.round(performance.now() - <span class="tok-key">this</span>.t);
+            <span class="tok-key">this</span>.ready = <span class="tok-key">false</span>;
+            <span class="tok-key">return</span>;
+          &#125;
+          <span class="tok-key">this</span>.status = <span class="tok-string">"Wait…"</span>;
+          setTimeout(() =&gt; &#123;
+            <span class="tok-key">this</span>.status = <span class="tok-string">"Click!"</span>;
+            <span class="tok-key">this</span>.t = performance.now();
+            <span class="tok-key">this</span>.ready = <span class="tok-key">true</span>;
+          &#125;, 900 + Math.random() * 1500);
+        &#125;,
+      &#125;,
+    &#125;);
+  <span class="tok-tag">&lt;/script&gt;</span>
+<span class="tok-tag">&lt;/template&gt;</span></code></pre>
+          </div>
+
+          <div class="live">
+            <div class="live-head"><i></i>LIVE · reaction.html</div>
+            <button
+              class="reaction"
+              class:waiting="phase === 'waiting'"
+              class:ready="phase === 'ready'"
+              class:early="phase === 'early'"
+              class:result="phase === 'result'"
+              type="button"
+              on:click="hit"
+              attr:aria-label="statusText"
+            >
+              <span class="reaction-status">{{statusText}}</span>
+              <strong class="reaction-value">{{valueText}}</strong>
+              <span class="reaction-hint">{{hintText}}</span>
+            </button>
+            <div class="reaction-best">
+              <span>{{labels.best}}</span>
+              <strong>{{bestText}}</strong>
+              <button type="button" on:click="resetBest">{{labels.clearBest}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg ai followup" class:visible="followupVisible">
+        <span class="avatar">AI</span>
+        <div class="bubble">
+          <p>{{followupText}}<span class="caret" class:show="followupTyping"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-foot">
+      <span class="spark">✦</span>
+      <span>{{labels.foot}}</span>
+    </div>
+  </div>
+
+  <script>
+    const lang = (document.documentElement.lang || "en").toLowerCase();
+    const isTraditional = lang.startsWith("zh-hant");
+    const isJapanese = lang.startsWith("ja");
+    const isSpanish = lang.startsWith("es");
+    const isEnglish = lang.startsWith("en") || (!lang.startsWith("zh") && !isJapanese && !isSpanish);
+
+    const LABELS = isTraditional
+      ? {
+          prompt: "下午好睏，腦子有點轉不動。",
+          reply: "聽起來狀態不太在線。我生成一個反應力測試，幫你看看現在的清醒度。點擊開始，等變綠後盡快點擊：",
+          generating: "正在生成頁面模組…",
+          codeShow: "查看生成的程式碼",
+          codeHide: "收合程式碼",
+          followupFast: "{ms} ms，狀態不錯。反應很快，現在很清醒，維持這個狀態。",
+          followupNormal: "{ms} ms，狀態一般。反應正常，但不算特別快，可以起來活動一下。",
+          followupSlow: "{ms} ms，可能有點疲勞。反應偏慢，建議先休息一下再回來。",
+          idleTitle: "清醒度測試",
+          idleValue: "點擊開始",
+          idleHint: "等綠色出現後立刻點擊",
+          waitTitle: "等待…",
+          waitValue: "不要點",
+          waitHint: "綠色出現再點擊",
+          readyTitle: "綠色了！",
+          readyValue: "點擊",
+          readyHint: "越快越好",
+          earlyTitle: "太早了",
+          earlyValue: "再來一次",
+          earlyHint: "等綠色出現再點擊",
+          resultTitle: "你的反應時間",
+          resultHint: "再試一次，挑戰自己的最佳成績",
+          best: "最佳",
+          clearBest: "清除最佳",
+          verdictFast: "反應很快，現在很清醒。",
+          verdictNormal: "反應正常，狀態還可以。",
+          verdictSlow: "反應偏慢，可能有點睏，起來活動一下。",
+          stateFast: "狀態不錯",
+          stateNormal: "狀態一般",
+          stateSlow: "可能有點疲勞",
+          startShort: "開始",
+          foot: "AI 生成的頁面模組 · 真實互動，不是截圖",
+        }
+      : isJapanese
+        ? {
+            prompt: "午後からすごく眠い。頭がうまく回らない。",
+            reply: "あまり頭が冴えていないみたいですね。今の覚醒度をチェックする反応テストを作ります。開始して、緑になったらすぐクリックしてください：",
+            generating: "ページモジュールを生成中…",
+            codeShow: "生成されたコードを見る",
+            codeHide: "コードを閉じる",
+            followupFast: "{ms} ms、状態は良いです。反応が速く、今はしっかり目覚めています。",
+            followupNormal: "{ms} ms、状態は普通です。反応は正常ですが、少し休憩すると良いかもしれません。",
+            followupSlow: "{ms} ms、少し疲れ気味です。反応が遅めなので、少し休んでから試してください。",
+            idleTitle: "覚醒度テスト",
+            idleValue: "クリックで開始",
+            idleHint: "緑になったらすぐクリック",
+            waitTitle: "待機中…",
+            waitValue: "クリックしない",
+            waitHint: "緑になってからクリック",
+            readyTitle: "緑になった！",
+            readyValue: "クリック",
+            readyHint: "できるだけ速く",
+            earlyTitle: "早すぎます",
+            earlyValue: "もう一度",
+            earlyHint: "緑になってからクリック",
+            resultTitle: "あなたの反応時間",
+            resultHint: "もう一度挑戦して自己ベストを更新しよう",
+            best: "ベスト",
+            clearBest: "ベストを消去",
+            verdictFast: "反応は速いです。今はしっかり目覚めています。",
+            verdictNormal: "反応は普通です。頭はある程度冴えています。",
+            verdictSlow: "反応がやや遅めです。眠気があるかもしれません。少し休憩しましょう。",
+            stateFast: "状態は良い",
+            stateNormal: "状態は普通",
+            stateSlow: "少し疲れ気味",
+            startShort: "開始",
+            foot: "AI が生成したページモジュール · 本物のインタラクション",
+          }
+        : isSpanish
+          ? {
+              prompt: "Tengo mucho sueño esta tarde y siento la cabeza espesa.",
+              reply: "Parece que no estás del todo despierto. Voy a crear un test de reacción para comprobar tu nivel de alerta. Pulsa empezar y haz clic en cuanto se ponga verde:",
+              generating: "Generando el módulo de página…",
+              codeShow: "Ver código generado",
+              codeHide: "Ocultar código",
+              followupFast: "{ms} ms: buen estado. Reaccionas rápido y ahora pareces estar despierto.",
+              followupNormal: "{ms} ms: estado normal. La reacción es correcta, pero no especialmente rápida; puedes levantarte un momento.",
+              followupSlow: "{ms} ms: algo de cansancio. La reacción es más lenta de lo habitual; descansa un poco y vuelve a probar.",
+              idleTitle: "Test de alerta",
+              idleValue: "Pulsa para empezar",
+              idleHint: "Haz clic en cuanto aparezca el verde",
+              waitTitle: "Espera…",
+              waitValue: "No pulses",
+              waitHint: "Espera a que se ponga verde",
+              readyTitle: "¡Verde!",
+              readyValue: "Haz clic",
+              readyHint: "Lo más rápido que puedas",
+              earlyTitle: "Demasiado pronto",
+              earlyValue: "Otra vez",
+              earlyHint: "Espera a que se ponga verde",
+              resultTitle: "Tu tiempo de reacción",
+              resultHint: "Inténtalo de nuevo y supera tu mejor marca",
+              best: "Mejor",
+              clearBest: "Borrar mejor",
+              verdictFast: "Reacción rápida: ahora pareces estar despierto.",
+              verdictNormal: "Reacción normal: tu estado parece aceptable.",
+              verdictSlow: "Reacción más lenta de lo habitual: puede que tengas sueño. Descansa un poco.",
+              stateFast: "Buen estado",
+              stateNormal: "Estado normal",
+              stateSlow: "Algo de cansancio",
+              startShort: "Empezar",
+              foot: "Módulo de página generado por IA · interacción real, no una captura",
+            }
+          : isEnglish
+            ? {
+                prompt: "I'm so sleepy this afternoon—my brain feels slow.",
+                reply: "Sounds like you're not fully awake. I'll generate a quick reaction test to check your alertness. Press start and click as soon as it turns green:",
+                generating: "Generating page module…",
+                codeShow: "View generated code",
+                codeHide: "Hide code",
+                followupFast: "{ms} ms — good state. Fast reactions; you seem alert right now.",
+                followupNormal: "{ms} ms — normal state. Your reaction is fine, but not especially fast. Try moving around for a moment.",
+                followupSlow: "{ms} ms — you seem a bit tired. Your reaction is slower than usual; take a short break and try again.",
+                idleTitle: "Alertness test",
+                idleValue: "Click to start",
+                idleHint: "Click as soon as the green appears",
+                waitTitle: "Wait…",
+                waitValue: "Don't click",
+                waitHint: "Wait for green",
+                readyTitle: "Green!",
+                readyValue: "Click",
+                readyHint: "As fast as you can",
+                earlyTitle: "Too soon",
+                earlyValue: "Try again",
+                earlyHint: "Wait for green, then click",
+                resultTitle: "Your reaction time",
+                resultHint: "Try again and beat your best",
+                best: "Best",
+                clearBest: "Clear best",
+                verdictFast: "Fast reactions—you seem alert right now.",
+                verdictNormal: "Normal reaction—you seem reasonably alert.",
+                verdictSlow: "Slower than usual—you may be tired. Take a short break.",
+                stateFast: "Alert",
+                stateNormal: "Doing okay",
+                stateSlow: "A bit tired",
+                startShort: "Start",
+                foot: "AI-generated page module · real interaction, not a screenshot",
+              }
+            : {
+                prompt: "下午好困，脑子有点转不动。",
+                reply: "听起来状态不太在线。我生成一个反应力测试，帮你看看现在的清醒度。点击开始，等变绿后尽快点击：",
+                generating: "正在生成页面模块…",
+                codeShow: "查看生成的代码",
+                codeHide: "收起代码",
+                followupFast: "{ms} ms，状态不错。反应很快，现在挺清醒。",
+                followupNormal: "{ms} ms，状态一般。反应正常，但不算特别快，可以起来活动一下。",
+                followupSlow: "{ms} ms，可能有点疲劳。反应偏慢，建议先休息一下再回来。",
+                idleTitle: "清醒度测试",
+                idleValue: "点击开始",
+                idleHint: "等绿色出现后立刻点击",
+                waitTitle: "等待…",
+                waitValue: "不要点",
+                waitHint: "绿色出现再点击",
+                readyTitle: "绿色了！",
+                readyValue: "点击",
+                readyHint: "越快越好",
+                earlyTitle: "太早了",
+                earlyValue: "再来一次",
+                earlyHint: "等绿色出现再点击",
+                resultTitle: "你的反应时间",
+                resultHint: "再试一次，挑战自己的最佳成绩",
+                best: "最佳",
+                clearBest: "清除最佳",
+                verdictFast: "反应很快，现在挺清醒。",
+                verdictNormal: "反应正常，状态还可以。",
+                verdictSlow: "反应偏慢，可能有点困，起来活动一下。",
+                stateFast: "状态不错",
+                stateNormal: "状态一般",
+                stateSlow: "可能有点疲劳",
+                startShort: "开始",
+                foot: "AI 生成的页面模块 · 真实交互，不是截图",
+              };
+
+    export default {
+      tag: "ai-chat-demo",
+      data: {
+        phase: "idle",
+        reaction: 0,
+        typedPrompt: "",
+        typedReply: "",
+        replyVisible: false,
+        readyToRun: false,
+        generating: false,
+        codeOpen: false,
+        followupVisible: false,
+        followupText: "",
+        followupTyping: false,
+        stateText: "",
+        userTyping: true,
+        aiTyping: false,
+        best: 0,
+        bestText: "—",
+        verdictText: "",
+        statusText: LABELS.idleTitle,
+        valueText: LABELS.idleValue,
+        hintText: LABELS.idleHint,
+        labels: LABELS,
+      },
+      proto: {
+        toggleCode() {
+          this.codeOpen = !this.codeOpen;
+        },
+
+        startFollowup() {
+          clearTimeout(this._followupTimer);
+          this.followupVisible = false;
+          this.followupText = "";
+          this.followupTyping = false;
+
+          const message =
+            this.reaction < 280
+              ? this.labels.followupFast
+              : this.reaction < 420
+                ? this.labels.followupNormal
+                : this.labels.followupSlow;
+
+          this._followupTimer = setTimeout(() => {
+            if (!this._alive) return;
+
+            this.followupVisible = true;
+            this.followupTyping = true;
+            this.typeText(
+              message.replace("{ms}", this.reaction),
+              "followupText",
+              14,
+              () => {
+                this.followupTyping = false;
+              },
+            );
+          }, 320);
+        },
+
+        typeText(text, field, speed, done) {
+          let index = 0;
+          this[field] = "";
+
+          const tick = () => {
+            if (!this._alive) return;
+
+            index += 1;
+            this[field] = text.slice(0, index);
+
+            if (index < text.length) {
+              this._typeTimer = setTimeout(tick, speed);
+            } else {
+              this._typeTimer = null;
+              if (done) done();
+            }
+          };
+
+          tick();
+        },
+
+        setCopy(phase) {
+          const labels = this.labels;
+          const copy = {
+            idle: [labels.idleTitle, labels.idleValue, labels.idleHint],
+            waiting: [labels.waitTitle, labels.waitValue, labels.waitHint],
+            ready: [labels.readyTitle, labels.readyValue, labels.readyHint],
+            early: [labels.earlyTitle, labels.earlyValue, labels.earlyHint],
+            result: [
+              this.stateText || labels.resultTitle,
+              `${this.reaction} ms`,
+              this.verdictText || labels.resultHint,
+            ],
+          }[phase];
+
+          this.statusText = copy[0];
+          this.valueText = copy[1];
+          this.hintText = copy[2];
+        },
+
+        start() {
+          clearTimeout(this._timer);
+          clearTimeout(this._followupTimer);
+          clearTimeout(this._typeTimer);
+          this.followupVisible = false;
+          this.followupText = "";
+          this.followupTyping = false;
+          this.phase = "waiting";
+          this.setCopy("waiting");
+
+          this._timer = setTimeout(() => {
+            this.phase = "ready";
+            this._startedAt = performance.now();
+            this.setCopy("ready");
+          }, 900 + Math.random() * 1500);
+        },
+
+        hit() {
+          if (this.phase === "waiting") {
+            clearTimeout(this._timer);
+            this.phase = "early";
+            this.setCopy("early");
+            return;
+          }
+
+          if (this.phase === "ready") {
+            this.reaction = Math.max(
+              1,
+              Math.round(performance.now() - this._startedAt),
+            );
+            this.phase = "result";
+
+            if (!this.best || this.reaction < this.best) {
+              this.best = this.reaction;
+              this.bestText = `${this.best} ms`;
+            }
+
+            this.stateText =
+              this.reaction < 280
+                ? this.labels.stateFast
+                : this.reaction < 420
+                  ? this.labels.stateNormal
+                  : this.labels.stateSlow;
+
+            this.verdictText =
+              this.reaction < 280
+                ? this.labels.verdictFast
+                : this.reaction < 420
+                  ? this.labels.verdictNormal
+                  : this.labels.verdictSlow;
+
+            this.setCopy("result");
+            this.startFollowup();
+            return;
+          }
+
+          this.start();
+        },
+
+        resetBest() {
+          this.best = 0;
+          this.bestText = "—";
+        },
+      },
+      ready() {
+        this._alive = true;
+
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (reduceMotion) {
+          this.typedPrompt = this.labels.prompt;
+          this.typedReply = this.labels.reply;
+          this.userTyping = false;
+          this.replyVisible = true;
+          this.readyToRun = true;
+          return;
+        }
+
+        this.userTyping = true;
+        this.typeText(this.labels.prompt, "typedPrompt", 26, () => {
+          this.userTyping = false;
+          this.replyVisible = true;
+          this.aiTyping = true;
+
+          this._delayTimer = setTimeout(() => {
+            this.typeText(this.labels.reply, "typedReply", 16, () => {
+              this.aiTyping = false;
+              this.generating = true;
+
+              this._revealTimer = setTimeout(() => {
+                this.generating = false;
+                this.readyToRun = true;
+              }, 850);
+            });
+          }, 220);
+        });
+      },
+
+      detached() {
+        this._alive = false;
+        clearTimeout(this._timer);
+        clearTimeout(this._typeTimer);
+        clearTimeout(this._delayTimer);
+        clearTimeout(this._revealTimer);
+        clearTimeout(this._followupTimer);
+      },
+    };
+  </script>
+</template>

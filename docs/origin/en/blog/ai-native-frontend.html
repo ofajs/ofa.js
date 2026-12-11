@@ -1,0 +1,204 @@
+<template page>
+  <link rel="stylesheet" href="{{SITE}}/styles/site.css" />
+  <link rel="stylesheet" href="{{SITE}}/styles/blog.css" />
+
+  <main class="article-page">
+    <a class="article-back" olink href="./">← Back to blog</a>
+
+    <article class="article-body">
+      <p class="article-kicker">Engineering · AI workflow</p>
+      <h1>Why ofa.js fits<br />AI-era frontend development</h1>
+      <p class="article-lead">
+        AI writes code faster than ever. What slows delivery down is the number of
+        layers between “code written” and “result visible.” ofa.js removes the build
+        layer and lets AI work directly with the browser.
+      </p>
+
+      <div class="article-meta">
+        <span>2026-12-11</span>
+        <span>10 min read</span>
+        <span>AI · zero-build · frontend workflow</span>
+      </div>
+
+      <div class="article-tags" aria-label="Topics">
+        <span>AI workflow</span>
+        <span>zero-build</span>
+        <span>HTML</span>
+        <span>React / Vue</span>
+      </div>
+
+      <p>
+        For the last decade, frontend engineering has largely been about turning
+        source code into something a browser can run: compile JSX, compile SFCs,
+        transpile TypeScript, bundle modules, process styles, then deploy the build
+        output.
+      </p>
+      <p>
+        That pipeline serves large teams and complex products well. But it also
+        introduces a middle layer. When AI writes most of the code, that middle
+        layer becomes the most expensive part of the feedback loop.
+      </p>
+
+      <h2>1. The AI bottleneck is verification, not generation</h2>
+      <p>
+        The cost of generating code is falling quickly. Delivery speed is now
+        determined by this chain:
+      </p>
+      <pre><code>generate code → install deps → compile / bundle → start server → open browser → inspect → fix</code></pre>
+      <p>
+        Every layer adds another failure mode: dependency installation, version
+        conflicts, build config errors, source-map mismatches, stale caches. AI has
+        to fix the build before it can fix the product, even when the build error has
+        nothing to do with the page the user wanted.
+      </p>
+      <p>
+        Worse, AI is not looking at the actual runtime result. It has to reason about
+        source, compiler rules, and framework internals at the same time—a naturally
+        longer debugging path.
+      </p>
+
+      <h2>2. What “no middle layer” means in ofa.js</h2>
+      <p>
+        ofa.js has one core constraint:
+        <strong>one HTML file is one component or page, and the browser runs it directly.</strong>
+        That does not mean “no engineering.” It means no second compilation of the
+        engineering output.
+      </p>
+      <ul>
+        <li>Components and pages are written in native HTML, CSS, and JavaScript.</li>
+        <li>Modules load through native ESM and <code>&lt;l-m&gt;</code>.</li>
+        <li>Template syntax lives in HTML; there is no JSX or SFC compiler step.</li>
+        <li>SCSR pages can be deployed as real static paths.</li>
+        <li>There is no bundler, Babel, Vite, or Webpack build layer.</li>
+      </ul>
+      <p>
+        To be precise: ofa.js is still a framework, with a runtime, reactivity, and
+        routing. “No middle layer” means <strong>no build/compile middle layer</strong>,
+        not “no abstraction.” What the browser receives is the same source that AI
+        and humans can read, edit, and verify.
+      </p>
+
+      <h2>3. A direct feedback loop for AI</h2>
+      <p>
+        With ofa.js, the workflow collapses to:
+      </p>
+      <pre><code>write HTML → refresh browser → inspect DOM / console → edit HTML</code></pre>
+      <p>
+        No dependency install, no compile wait, no build cache, and no drift between
+        source and artifact. AI can inspect the real Shadow DOM, events, network
+        requests, and errors, then edit a file and refresh to verify.
+      </p>
+      <p>
+        A minimal page is a single file:
+      </p>
+      <pre class="code-sample"><code><span class="tok-tag">&lt;template page&gt;</span>
+  <span class="tok-tag">&lt;h1&gt;</span>Hello, {{name}}<span class="tok-tag">&lt;/h1&gt;</span>
+  <span class="tok-tag">&lt;button</span> <span class="tok-attr">on:click</span>=<span class="tok-string">"count++"</span><span class="tok-tag">&gt;</span>Clicked {{count}} times<span class="tok-tag">&lt;/button&gt;</span>
+
+  <span class="tok-tag">&lt;script&gt;</span>
+    export default async () =&gt; ({
+      data: { name: "ofa.js", count: 0 },
+    });
+  <span class="tok-tag">&lt;/script&gt;</span>
+<span class="tok-tag">&lt;/template&gt;</span></code></pre>
+      <p>
+        Nothing needs to translate this into another form. AI sees this file; the
+        browser sees this file. One edit and a refresh produce the final result.
+        There is no compiler rewriting the source in between.
+      </p>
+
+      <h2>4. AI workflow compared with React and Vue</h2>
+      <p>
+        React and Vue can both run without a full build via CDN, and real projects
+        have mature engineering systems. The comparison below is about
+        <strong>typical project workflows</strong>, not whether a build is theoretically optional.
+      </p>
+
+      <table class="article-table">
+        <thead>
+          <tr><th>Dimension</th><th>ofa.js</th><th>Typical React project</th><th>Typical Vue project</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Source</td><td>HTML + native JS</td><td>JSX / TSX</td><td>SFC / TS</td></tr>
+          <tr><td>Before browser execution</td><td>Loaded directly</td><td>Babel / SWC + bundling</td><td>SFC compiler + bundling</td></tr>
+          <tr><td>AI feedback loop</td><td>edit → refresh</td><td>edit → build → run</td><td>edit → compile → build → run</td></tr>
+          <tr><td>Debug target</td><td>Source / real DOM</td><td>Source + source map + framework layer</td><td>Source + compiled output + framework layer</td></tr>
+          <tr><td>Deployment</td><td>Static files</td><td>Build output</td><td>Build output</td></tr>
+          <tr><td>Ecosystem and typing tools</td><td>Smaller and lighter</td><td>Very mature</td><td>Very mature</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        This is not an argument that React or Vue are bad. They have enormous
+        ecosystems, mature SSR, typing tools, and years of team experience. But when
+        the task is “let AI produce a working, verifiable page in an hour,” every
+        additional build layer adds another context switch and another failure point.
+      </p>
+
+      <h2>5. Why this matters for AI</h2>
+      <p>
+        AI needs <strong>verifiable ground truth</strong>. It needs to know quickly:
+        did the page render? Did the event bind? Did the data update? Where did the
+        error occur?
+      </p>
+      <p>
+        ofa.js reduces those questions to the browser itself:
+      </p>
+      <ul>
+        <li><strong>The result is the source</strong>—the file AI edits is the file the browser runs, with no artifact drift.</li>
+        <li><strong>The error path is short</strong>—console errors point to page files, not to a build chain first.</li>
+        <li><strong>It is automatable</strong>—Playwright and DevTools can drive real DOM and pages directly.</li>
+        <li><strong>The change is local</strong>—one component is one file; AI does not need to rebuild an entire dependency graph.</li>
+        <li><strong>Deployment is simple</strong>—a static server is enough; no Node.js runtime is required.</li>
+      </ul>
+      <p>
+        Together these properties create a short “generate → run → observe → fix”
+        loop instead of a long “generate → fix build → fix deps → run → fix product” loop.
+      </p>
+
+      <h2>6. Where it fits, and where it does not</h2>
+      <p>
+        ofa.js is especially useful for:
+      </p>
+      <ul>
+        <li>AI-generated pages, prototypes, internal tools, and campaign pages;</li>
+        <li>docs, blogs, marketing sites, and other static-first sites;</li>
+        <li>micro-frontends, independent components, and separately deployable apps;</li>
+        <li>automated workflows where AI verifies and fixes its own output.</li>
+      </ul>
+      <p>
+        If a project depends heavily on the React or Vue ecosystem, complex SSR,
+        an existing component library, or specific typing tools, staying with those
+        frameworks is usually more practical. Choosing ofa.js is not a framework war;
+        it is a question of whether the workflow is suitable for direct AI verification.
+      </p>
+
+      <h2>The takeaway</h2>
+      <p>
+        An AI-era frontend framework should not be judged only by runtime performance
+        or API count. It should also be judged by
+        <strong>the distance from an idea to a verifiable result</strong>.
+      </p>
+      <p>
+        ofa.js answers by removing the build layer and letting AI work directly with
+        HTML, the browser, and the real DOM. If the result is wrong, refresh and fix
+        the file—without first suspecting the compiler, bundler, or dependency tree.
+      </p>
+      <p>
+        This does not mean every project should migrate tomorrow. It means that when
+        AI becomes the primary developer, <strong>the shortest verification path becomes a core advantage</strong>.
+        Zero-build is not just a developer-experience feature; it is infrastructure for AI workflows.
+      </p>
+
+      <p class="article-end">
+        To try it, start with the
+        <a olink href="../../tutorial/">tutorial</a> or the
+        <a olink href="../../docs/">docs</a>.
+      </p>
+    </article>
+  </main>
+
+  <script>
+    export const parent = "{{LOCALE}}/layout.html";
+  </script>
+</template>

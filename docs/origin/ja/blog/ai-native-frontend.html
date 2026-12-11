@@ -1,0 +1,198 @@
+<template page>
+  <link rel="stylesheet" href="{{SITE}}/styles/site.css" />
+  <link rel="stylesheet" href="{{SITE}}/styles/blog.css" />
+
+  <main class="article-page">
+    <a class="article-back" olink href="./">← ブログに戻る</a>
+
+    <article class="article-body">
+      <p class="article-kicker">エンジニアリング · AI ワークフロー</p>
+      <h1>ofa.js が AI 時代の<br />フロントエンド開発に適している理由</h1>
+      <p class="article-lead">
+        AI はかつてない速さでコードを書きます。納品を遅らせているのは、「コードが書かれた」地点から
+        「結果が見える」地点までの層の多さです。ofa.js はビルド層を取り払い、AI がブラウザと
+        直接やり取りできるようにします。
+      </p>
+
+      <div class="article-meta">
+        <span>2026-12-11</span>
+        <span>読了 10 分</span>
+        <span>AI · ゼロビルド · フロントエンドワークフロー</span>
+      </div>
+
+      <div class="article-tags" aria-label="トピック">
+        <span>AI ワークフロー</span>
+        <span>ゼロビルド</span>
+        <span>HTML</span>
+        <span>React / Vue</span>
+      </div>
+
+      <p>
+        この 10 年、フロントエンドエンジニアリングの主な仕事は、ソースコードをブラウザが実行できる形に
+        変えることでした。JSX をコンパイルし、SFC をコンパイルし、TypeScript をトランスパイルし、
+        モジュールをバンドルし、スタイルを処理し、そのビルド成果物をデプロイする——という流れです。
+      </p>
+      <p>
+        このパイプラインは大規模なチームと複雑なプロダクトにはよく合っています。しかし同時に、
+        中間層を 1 つ増やします。AI がコードの大部分を書くようになると、その中間層が
+        フィードバックループで最も高くつく部分になります。
+      </p>
+
+      <h2>1. AI のボトルネックは生成ではなく検証</h2>
+      <p>
+        コードを生成するコストは急速に下がっています。納品の速さを決めるのは、次の連鎖です。
+      </p>
+      <pre><code>generate code → install deps → compile / bundle → start server → open browser → inspect → fix</code></pre>
+      <p>
+        層が増えるたびに、失敗のパターンも増えます。依存のインストール、バージョン衝突、
+        ビルド設定の誤り、ソースマップの不一致、古いキャッシュ。AI はプロダクトを直す前に
+        まずビルドを直さなければならず、しかもそのビルドエラーが、ユーザーが見たかったページとは
+        何の関係もないこともしばしばです。
+      </p>
+      <p>
+        さらに悪いことに、AI は実際の実行結果を見ていません。ソース、コンパイラのルール、
+        フレームワークの内部を同時に推論する必要があり、デバッグの経路が自然と長くなります。
+      </p>
+
+      <h2>2. ofa.js における「中間層がない」の意味</h2>
+      <p>
+        ofa.js には 1 つの核となる制約があります。
+        <strong>1 つの HTML ファイルが 1 つのコンポーネントまたはページであり、ブラウザがそれを直接実行します。</strong>
+        これは「エンジニアリングをしない」という意味ではありません。エンジニアリングの成果物を
+        もう一度コンパイルしない、という意味です。
+      </p>
+      <ul>
+        <li>コンポーネントとページは、ネイティブの HTML、CSS、JavaScript で書きます。</li>
+        <li>モジュールはネイティブ ESM と <code>&lt;l-m&gt;</code> で読み込みます。</li>
+        <li>テンプレート構文は HTML の中にあり、JSX や SFC のコンパイル工程はありません。</li>
+        <li>SCSR のページは、実際の静的パスとしてデプロイできます。</li>
+        <li>バンドラー、Babel、Vite、Webpack といったビルド層はありません。</li>
+      </ul>
+      <p>
+        正確に言えば、ofa.js もフレームワークであり、ランタイム、リアクティブ、ルーティングを持ちます。
+        「中間層がない」とは<strong>ビルド／コンパイルの中間層がない</strong>という意味で、
+        「抽象化がない」という意味ではありません。ブラウザが受け取るのは、AI と人間が読んで、
+        編集して、検証できるのと同じソースです。
+      </p>
+
+      <h2>3. AI のための直接的なフィードバックループ</h2>
+      <p>
+        ofa.js では、ワークフローが次のように縮みます。
+      </p>
+      <pre><code>write HTML → refresh browser → inspect DOM / console → edit HTML</code></pre>
+      <p>
+        依存のインストールも、コンパイル待ちも、ビルドキャッシュも、ソースと成果物のずれもありません。
+        AI は実際の Shadow DOM、イベント、ネットワークリクエスト、エラーを調べ、ファイルを編集して
+        リロードすれば検証できます。
+      </p>
+      <p>
+        最小のページは 1 ファイルです。
+      </p>
+      <pre class="code-sample"><code><span class="tok-tag">&lt;template page&gt;</span>
+  <span class="tok-tag">&lt;h1&gt;</span>Hello, {{name}}<span class="tok-tag">&lt;/h1&gt;</span>
+  <span class="tok-tag">&lt;button</span> <span class="tok-attr">on:click</span>=<span class="tok-string">"count++"</span><span class="tok-tag">&gt;</span>Clicked {{count}} times<span class="tok-tag">&lt;/button&gt;</span>
+
+  <span class="tok-tag">&lt;script&gt;</span>
+    export default async () =&gt; ({
+      data: { name: "ofa.js", count: 0 },
+    });
+  <span class="tok-tag">&lt;/script&gt;</span>
+<span class="tok-tag">&lt;/template&gt;</span></code></pre>
+      <p>
+        これを別の形に変換する必要はありません。AI が見るファイルを、ブラウザもそのまま見ます。
+        1 回の編集とリロードで最終結果が得られます。その間にソースを書き換えるコンパイラはありません。
+      </p>
+
+      <h2>4. React や Vue との AI ワークフローの比較</h2>
+      <p>
+        React も Vue も、CDN 経由で完全なビルドなしに動かせますし、実際のプロジェクトには
+        成熟したエンジニアリング体制があります。以下の比較は<strong>典型的なプロジェクトのワークフロー</strong>に
+        ついてであり、ビルドが理論上省略できるかどうかの話ではありません。
+      </p>
+
+      <table class="article-table">
+        <thead>
+          <tr><th>観点</th><th>ofa.js</th><th>典型的な React プロジェクト</th><th>典型的な Vue プロジェクト</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ソース</td><td>HTML + ネイティブ JS</td><td>JSX / TSX</td><td>SFC / TS</td></tr>
+          <tr><td>ブラウザ実行まで</td><td>そのまま読み込み</td><td>Babel / SWC + バンドル</td><td>SFC コンパイラ + バンドル</td></tr>
+          <tr><td>AI のフィードバックループ</td><td>編集 → リロード</td><td>編集 → ビルド → 実行</td><td>編集 → コンパイル → ビルド → 実行</td></tr>
+          <tr><td>デバッグ対象</td><td>ソース / 実際の DOM</td><td>ソース + ソースマップ + フレームワーク層</td><td>ソース + コンパイル結果 + フレームワーク層</td></tr>
+          <tr><td>デプロイ</td><td>静的ファイル</td><td>ビルド成果物</td><td>ビルド成果物</td></tr>
+          <tr><td>エコシステムと型ツール</td><td>より小さく軽量</td><td>非常に成熟</td><td>非常に成熟</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        React や Vue が悪いという話ではありません。巨大なエコシステム、成熟した SSR、型ツール、
+        長年のチーム経験があります。しかし「AI に 1 時間で、動いて検証できるページを作らせる」という
+        仕事では、ビルド層が 1 つ増えるたびに、コンテキストスイッチと失敗点が 1 つ増えます。
+      </p>
+
+      <h2>5. これが AI にとって重要な理由</h2>
+      <p>
+        AI には<strong>検証可能なグラウンドトゥルース</strong>が必要です。ページは描画されたのか、
+        イベントはバインドされたのか、データは更新されたのか、エラーはどこで起きたのか——を
+        素早く知る必要があります。
+      </p>
+      <p>
+        ofa.js はこれらの問いを、ブラウザそのものへ還元します。
+      </p>
+      <ul>
+        <li><strong>結果がソース</strong>——AI が編集するファイルをブラウザが実行し、成果物とのずれがありません。</li>
+        <li><strong>エラーの経路が短い</strong>——コンソールのエラーはまずページのファイルを指し、ビルドチェーンを指しません。</li>
+        <li><strong>自動化できる</strong>——Playwright や DevTools が実際の DOM とページを直接操作できます。</li>
+        <li><strong>変更が局所的</strong>——1 つのコンポーネントは 1 ファイルで、依存グラフ全体を再ビルドする必要がありません。</li>
+        <li><strong>デプロイが簡単</strong>——静的サーバーで十分で、Node.js ランタイムは不要です。</li>
+      </ul>
+      <p>
+        これらが合わさって、長い「生成 → ビルド修正 → 依存修正 → 実行 → プロダクト修正」ではなく、
+        短い「生成 → 実行 → 観察 → 修正」のループが生まれます。
+      </p>
+
+      <h2>6. 向いている場面と向いていない場面</h2>
+      <p>
+        ofa.js がとくに役立つのは次のような場面です。
+      </p>
+      <ul>
+        <li>AI が生成するページ、プロトタイプ、社内ツール、キャンペーンページ。</li>
+        <li>ドキュメント、ブログ、マーケティングサイトなど、静的コンテンツ中心のサイト。</li>
+        <li>マイクロフロントエンド、独立したコンポーネント、個別にデプロイできるアプリ。</li>
+        <li>AI が自分の出力を検証して直す、自動化されたワークフロー。</li>
+      </ul>
+      <p>
+        React や Vue のエコシステム、複雑な SSR、既存のコンポーネントライブラリ、特定の型ツールに
+        大きく依存しているプロジェクトなら、それらのフレームワークに留まるほうが現実的です。
+        ofa.js を選ぶのはフレームワーク戦争ではなく、そのワークフローが AI による直接的な検証に
+        向いているかどうかという問題です。
+      </p>
+
+      <h2>まとめ</h2>
+      <p>
+        AI 時代のフロントエンドフレームワークは、ランタイムの性能や API の数だけで評価すべきではありません。
+        <strong>アイデアから検証可能な結果までの距離</strong>でも評価すべきです。
+      </p>
+      <p>
+        ofa.js はビルド層を取り払い、AI が HTML、ブラウザ、実際の DOM と直接やり取りできるようにすることで、
+        この問いに答えています。結果がおかしいときは、まずコンパイラやバンドラーや依存ツリーを疑うのではなく、
+        リロードしてファイルを直せばよいのです。
+      </p>
+      <p>
+        だからといって、すべてのプロジェクトが明日移行すべきという話ではありません。AI が主要な開発者に
+        なったとき、<strong>最短の検証経路が中核的な強みになる</strong>という話です。
+        ゼロビルドは単なる開発者体験の機能ではなく、AI ワークフローのための基盤です。
+      </p>
+
+      <p class="article-end">
+        試す場合は、
+        <a olink href="../../tutorial/">チュートリアル</a> か
+        <a olink href="../../docs/">ドキュメント</a> から始めてください。
+      </p>
+    </article>
+  </main>
+
+  <script>
+    export const parent = "{{LOCALE}}/layout.html";
+  </script>
+</template>

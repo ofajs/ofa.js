@@ -358,6 +358,10 @@
     "blog/v5-vs-v4.html": {
       "title": "ofa.js v5 比 v4 進步了多少？ — ofa.js",
       "description": "從架構、模板渲染、列表性能、路由和工程體驗，拆解 ofa.js v5 相對 v4 的真實進步。"
+    },
+    "blog/ai-native-frontend.html": {
+      "title": "為什麼 ofa.js 更適合 AI 時代的前端開發？ — ofa.js",
+      "description": "從零構建、無編譯中間層、可直接驗證的反饋迴路，解釋 ofa.js 為什麼更適合 AI 直接生成和調試前端。"
     }
   },
   "tutorial": {
@@ -446,5 +450,63 @@
     "label": "Agent",
     "copyAria": "複製 Agent Skill 地址",
     "hint": "複製技能包地址，交給支持 Agent Skills 的 AI。"
+  },
+  "ai": {
+    "kicker": "AI · ZERO-BUILD",
+    "heading": "為 AI 時代準備的前端框架",
+    "lead": "AI 寫代碼越來越快，真正拖慢交付的是驗證鏈路。ofa.js 把構建中間層拿掉，讓 AI 直接面對瀏覽器。",
+    "points": {
+      "one": {
+        "title": "HTML 直接運行",
+        "desc": "一個文件就是組件或頁面，不需要編譯、打包或等待構建。"
+      },
+      "two": {
+        "title": "沒有構建中間層",
+        "desc": "瀏覽器執行的就是 AI 修改的源碼，沒有源碼與產物之間的漂移。"
+      },
+      "three": {
+        "title": "瀏覽器裡直接驗證",
+        "desc": "刷新即可看真實 DOM、事件和報錯，形成最短反饋迴路。"
+      }
+    },
+    "loopTitle": "ofa.js 的 AI 迴路",
+    "loopSteps": "寫 HTML → 刷新 → 看真實結果",
+    "buildTitle": "傳統構建鏈路",
+    "buildSteps": "源碼 → 編譯 → 打包 → 運行 → 驗證",
+    "cta": "閱讀文章"
+  },
+  "aiHome": {
+    "kicker": "為 AI 生成而設計",
+    "title": "讓 AI 直接寫頁面，而不是先學會構建鏈。",
+    "lead": "ofa.js 沒有構建中間層：AI 寫一個 HTML 文件，瀏覽器直接運行，刷新就能看到真實結果。",
+    "ctaSkill": "複製 Agent Skill",
+    "ctaArticle": "閱讀 AI 文章",
+    "ctaTutorial": "從教程開始",
+    "flowPrompt": "AI Prompt",
+    "flowHtml": "hello.html",
+    "flowBrowser": "瀏覽器",
+    "flowVerify": "真實結果",
+    "compareKicker": "AI 工作流對比",
+    "compareTitle": "少一層，就少一次猜測。",
+    "compareLead": "React / Vue 有成熟的生態和工程能力；這裡比較的是從修改到看到結果的典型路徑。",
+    "compareOfa": "源碼就是運行結果，改完刷新即可驗證。",
+    "compareReact": "典型工程需要 JSX / TSX 編譯和打包，再運行驗證。",
+    "compareVue": "典型工程需要 SFC 編譯和打包，再運行驗證。",
+    "agentKicker": "For AI agents",
+    "agentTitle": "把這個 Skill 交給你的 AI。",
+    "agentLead": "複製技能包地址，Agent 可以讀取 ofa.js 的組件、頁面、路由和狀態管理文檔。",
+    "agentCopy": "複製技能包地址",
+    "agentInstall": "安裝命令"
+  },
+  "homeView": {
+    "ai": "AI 視角",
+    "human": "開發者視角",
+    "aiHint": "為 AI Agent 和生成式開發優化",
+    "humanHint": "經典官網展示，面向人類開發者",
+    "toHuman": "切換到開發者視角",
+    "toAi": "切換到 AI 視角",
+    "bottomTitle": "還想看另一種視角？",
+    "bottomAiLead": "切換到開發者視角，查看經典的產品介紹和完整功能展示。",
+    "bottomHumanLead": "切換到 AI 視角，查看為什麼 ofa.js 更適合 AI 生成和驗證。"
   }
 }

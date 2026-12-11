@@ -355,6 +355,10 @@
       "title": "ブログ — ofa.js",
       "description": "ofa.js のエンジニアリングノート：リリース、パフォーマンス、アーキテクチャ、実践。"
     },
+    "blog/ai-native-frontend.html": {
+      "title": "ofa.js が AI 時代のフロントエンド開発に適している理由 — ofa.js",
+      "description": "ビルド層を持たない ofa.js が、AI 時代のフロントエンド開発でなぜ短い検証ループを実現できるのかを、React / Vue のワークフローと比較しながら解説します。"
+    },
     "blog/v5-vs-v4.html": {
       "title": "ofa.js v5 は v4 よりどれだけ良くなったか — ofa.js",
       "description": "ofa.js v4 から v5 で何が変わったかを、アーキテクチャ、レンダリング、リストのパフォーマンス、ルーティング、開発者体験の観点から具体的に見ていきます。"
@@ -446,5 +450,63 @@
     "label": "エージェント",
     "copyAria": "Agent Skill の URL をコピー",
     "hint": "Agent Skills 対応の AI に渡すスキルパッケージの URL をコピーします。"
+  },
+  "ai": {
+    "kicker": "AI · ゼロビルド",
+    "heading": "AI 時代のためのフロントエンドフレームワーク",
+    "lead": "AI がコードを書く速度は上がり続けています。ボトルネックは検証です。ofa.js はビルド中間層をなくし、AI がブラウザと直接向き合えるようにします。",
+    "points": {
+      "one": {
+        "title": "HTML をそのまま実行",
+        "desc": "1 ファイルが 1 コンポーネントまたはページ。コンパイルもバンドルもビルド待ちもありません。"
+      },
+      "two": {
+        "title": "ビルド中間層なし",
+        "desc": "ブラウザが実行するのは AI が編集したソースそのもの。ソースと成果物のズレがありません。"
+      },
+      "three": {
+        "title": "ブラウザで直接検証",
+        "desc": "更新すれば実際の DOM、イベント、エラーを確認できます。最短のフィードバックループです。"
+      }
+    },
+    "loopTitle": "ofa.js の AI ループ",
+    "loopSteps": "HTML を書く → 更新 → 実際の結果を見る",
+    "buildTitle": "従来のビルドチェーン",
+    "buildSteps": "ソース → コンパイル → バンドル → 実行 → 検証",
+    "cta": "記事を読む"
+  },
+  "aiHome": {
+    "kicker": "AI 生成のために設計",
+    "title": "AI にページを書かせよう。ビルドチェーンを覚えさせるのではなく。",
+    "lead": "ofa.js にビルド中間層はありません。AI が HTML を書き、ブラウザがそのまま実行し、更新すれば実際の結果が見えます。",
+    "ctaSkill": "Agent Skill をコピー",
+    "ctaArticle": "AI 記事を読む",
+    "ctaTutorial": "チュートリアルを始める",
+    "flowPrompt": "AI プロンプト",
+    "flowHtml": "hello.html",
+    "flowBrowser": "ブラウザ",
+    "flowVerify": "実際の結果",
+    "compareKicker": "AI ワークフローの比較",
+    "compareTitle": "1 層少なければ、推測も 1 回少ない。",
+    "compareLead": "React / Vue には成熟したエコシステムとエンジニアリングがあります。ここでは編集から結果が見えるまでの典型的な経路を比較します。",
+    "compareOfa": "ソースがそのまま実行結果。編集して更新すれば検証できます。",
+    "compareReact": "典型的なプロジェクトでは JSX / TSX をコンパイルし、バンドルしてから検証します。",
+    "compareVue": "典型的なプロジェクトでは SFC をコンパイルし、バンドルしてから検証します。",
+    "agentKicker": "AI エージェント向け",
+    "agentTitle": "この Skill をあなたの AI に。",
+    "agentLead": "スキルパッケージの URL をコピーすると、Agent が ofa.js のコンポーネント、ページ、ルーティング、状態管理のドキュメントを読めます。",
+    "agentCopy": "スキル URL をコピー",
+    "agentInstall": "インストールコマンド"
+  },
+  "homeView": {
+    "ai": "AI 視点",
+    "human": "開発者視点",
+    "aiHint": "AI エージェントと生成開発向けに最適化",
+    "humanHint": "人間の開発者向けの従来のサイト表示",
+    "toHuman": "開発者視点に切り替え",
+    "toAi": "AI 視点に切り替え",
+    "bottomTitle": "もうひとつの視点も見ますか？",
+    "bottomAiLead": "開発者視点に切り替えて、従来の製品紹介と機能一覧を確認できます。",
+    "bottomHumanLead": "AI 視点に切り替えて、ofa.js が AI 生成と検証に適している理由を確認できます。"
   }
 }

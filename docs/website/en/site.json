@@ -358,6 +358,10 @@
     "blog/v5-vs-v4.html": {
       "title": "How Much Better Is ofa.js v5 Than v4? — ofa.js",
       "description": "A grounded look at what changed between ofa.js v4 and v5: architecture, rendering, list performance, routing, and developer experience."
+    },
+    "blog/ai-native-frontend.html": {
+      "title": "Why ofa.js Fits AI-Era Frontend Development — ofa.js",
+      "description": "Why zero-build, no compile middle layer, and a directly verifiable feedback loop make ofa.js a better fit for AI-generated frontend work."
     }
   },
   "tutorial": {
@@ -446,5 +450,63 @@
     "label": "Agent",
     "copyAria": "Copy Agent Skill URL",
     "hint": "Copy the skill package URL and give it to an agent that supports Agent Skills."
+  },
+  "ai": {
+    "kicker": "AI · ZERO-BUILD",
+    "heading": "A frontend framework built for the AI era",
+    "lead": "AI writes code faster than ever. What slows delivery down is verification. ofa.js removes the build layer so AI can work directly with the browser.",
+    "points": {
+      "one": {
+        "title": "HTML runs directly",
+        "desc": "One file is one component or page. No compile, bundle, or build wait."
+      },
+      "two": {
+        "title": "No build middle layer",
+        "desc": "The browser runs the exact source AI edited, with no source-to-artifact drift."
+      },
+      "three": {
+        "title": "Verify in the browser",
+        "desc": "Refresh to inspect the real DOM, events, and errors. The feedback loop is as short as possible."
+      }
+    },
+    "loopTitle": "The ofa.js AI loop",
+    "loopSteps": "Write HTML → Refresh → Inspect the real result",
+    "buildTitle": "Traditional build chain",
+    "buildSteps": "Source → Compile → Bundle → Run → Verify",
+    "cta": "Read the article"
+  },
+  "aiHome": {
+    "kicker": "Built for AI-generated frontends",
+    "title": "Let AI write the page, not learn your build chain first.",
+    "lead": "ofa.js has no build middle layer: AI writes an HTML file, the browser runs it, and a refresh shows the real result.",
+    "ctaSkill": "Copy Agent Skill",
+    "ctaArticle": "Read the AI article",
+    "ctaTutorial": "Start with the tutorial",
+    "flowPrompt": "AI Prompt",
+    "flowHtml": "hello.html",
+    "flowBrowser": "Browser",
+    "flowVerify": "Real result",
+    "compareKicker": "AI workflow comparison",
+    "compareTitle": "One less layer, one less guess.",
+    "compareLead": "React and Vue have mature ecosystems and engineering. This compares the typical path from edit to visible result.",
+    "compareOfa": "The source is the result; edit and refresh to verify.",
+    "compareReact": "A typical project compiles JSX / TSX and bundles before verification.",
+    "compareVue": "A typical project compiles SFCs and bundles before verification.",
+    "agentKicker": "For AI agents",
+    "agentTitle": "Give this Skill to your AI.",
+    "agentLead": "Copy the skill package URL so an agent can read ofa.js components, pages, routing, and state docs.",
+    "agentCopy": "Copy skill URL",
+    "agentInstall": "Install command"
+  },
+  "homeView": {
+    "ai": "AI view",
+    "human": "Developer view",
+    "aiHint": "Optimized for AI agents and generative development",
+    "humanHint": "Classic site view for human developers",
+    "toHuman": "Switch to developer view",
+    "toAi": "Switch to AI view",
+    "bottomTitle": "Want to see the other view?",
+    "bottomAiLead": "Switch to the developer view for the classic product introduction and full feature tour.",
+    "bottomHumanLead": "Switch to the AI view to see why ofa.js fits AI generation and verification."
   }
 }

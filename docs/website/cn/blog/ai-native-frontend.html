@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>为什么 ofa.js 更适合 AI 时代的前端开发？ — ofa.js</title>
+    <meta name="description" content="从零构建、无编译中间层、可直接验证的反馈回路，解释 ofa.js 为什么更适合 AI 直接生成和调试前端。" />
+    <meta name="theme-color" content="#1a1c1e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="为什么 ofa.js 更适合 AI 时代的前端开发？ — ofa.js" />
+    <meta property="og:description" content="从零构建、无编译中间层、可直接验证的反馈回路，解释 ofa.js 为什么更适合 AI 直接生成和调试前端。" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="../../styles/loading.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script>
+      // 首次访问默认深色；可在顶部切换白天 / 黑夜 / 跟随系统（尊重已有偏好）
+      try {
+        if (!localStorage.getItem("st-theme-mode"))
+          localStorage.setItem("st-theme-mode", "dark");
+      } catch {}
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/boot/st-boot.js"></script>
+    <noscript><style>#site-loading { display: none; }</style></noscript>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--md-sys-color-surface, #111318);
+        color: var(--md-sys-color-on-surface, #e2e2e9);
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      body {
+        font-family:
+          "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      o-app,
+      o-page {
+        display: block;
+        min-height: 100vh;
+      }
+      noscript {
+        display: block;
+        padding: 48px 24px;
+        text-align: center;
+        color: #c3c7cf;
+      }
+
+      /* 首屏 critical：只保定位/尺寸/遮罩，装饰样式在 styles/loading.css */
+      #site-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        background: var(--md-sys-color-surface, #111318);
+        color: var(--md-sys-color-on-surface, #e2e2e9);
+        transition: opacity 0.22s ease;
+      }
+
+      #site-loading.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .site-loading-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .site-loading-logo {
+        display: block;
+        width: auto;
+        height: 17px;
+      }
+
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-7L1TCCJZT6"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-7L1TCCJZT6");
+    </script>
+  </head>
+  <body>
+    <div id="site-loading" role="status" aria-live="polite">
+      <div class="site-loading-inner">
+        <div class="site-loading-brand" aria-hidden="true">
+          <img class="site-loading-logo" src="../../assets/logo.svg" width="28" height="30" alt="" />
+          <span class="site-loading-wordmark">ofa<span>.js</span></span>
+        </div>
+        <div class="site-loading-bar" aria-hidden="true"></div>
+        <div class="site-loading-label">
+          <span class="site-loading-label-zh">正在加载</span>
+          <span class="site-loading-label-tcn">正在載入</span>
+          <span class="site-loading-label-ja">読み込み中</span>
+          <span class="site-loading-label-es">Cargando</span>
+          <span class="site-loading-label-en">Loading</span>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      SCSR 契约：本文件既是完整文档，也是页面模块的源文件。
+      页面内容内联在 o-app 的 template[page] 中，scsr 接管后把当前 URL
+      收编为 o-page，站内跳转使用真实路径。
+    -->
+    <o-app src="../../app.mjs">
+      <template page>
+
+  <link rel="stylesheet" href="../../styles/site.css" />
+  <link rel="stylesheet" href="../../styles/blog.css" />
+
+  <main class="article-page">
+    <a class="article-back" olink href="./">← 返回博客</a>
+
+    <article class="article-body">
+      <p class="article-kicker">Engineering · AI workflow</p>
+      <h1>为什么 ofa.js 更适合<br />AI 时代的前端开发？</h1>
+      <p class="article-lead">
+        AI 写代码越来越快，真正拖慢交付的，是“写完之后还要经过多少层才能看到结果”。
+        ofa.js 的价值，不是又多了一个框架，而是把构建中间层拿掉，让 AI 直接面对浏览器。
+      </p>
+
+      <div class="article-meta">
+        <span>2026-12-11</span>
+        <span>约 10 分钟</span>
+        <span>AI · 零构建 · 前端工作流</span>
+      </div>
+
+      <div class="article-tags" aria-label="主题">
+        <span>AI workflow</span>
+        <span>zero-build</span>
+        <span>HTML</span>
+        <span>React / Vue</span>
+      </div>
+
+      <p>
+        过去十年，前端工程化的主线是“把源码加工成浏览器能运行的东西”：
+        JSX 要编译，SFC 要编译，TypeScript 要转译，模块要打包，样式要处理，
+        最后再部署构建产物。
+      </p>
+      <p>
+        这套流程服务于大型团队和复杂工程，但它也引入了一个越来越长的中间层。
+        当代码主要由 AI 生成时，这个中间层会变成反馈回路里最昂贵的一段。
+      </p>
+
+      <h2>1. AI 时代的瓶颈不是“写”，而是“验证”</h2>
+      <p>
+        AI 生成代码的成本正在快速下降。真正决定交付速度的，是下面这条链路：
+      </p>
+      <pre><code>生成代码 → 安装依赖 → 编译 / 打包 → 启动服务 → 打开浏览器 → 看结果 → 修问题</code></pre>
+      <p>
+        每多一层，就多一种失败方式：依赖装不上、版本不兼容、构建配置报错、
+        source map 对不上、构建缓存过期。AI 不得不先修构建，再修业务；
+        而构建系统的错误，往往和用户真正想看的页面没有关系。
+      </p>
+      <p>
+        更麻烦的是，AI 看到的不是最终运行结果，而是“经过一层转换的中间产物”。
+        它必须同时理解源代码、编译规则和运行时框架，排错路径天然更长。
+      </p>
+
+      <h2>2. ofa.js 少掉的中间层是什么？</h2>
+      <p>
+        ofa.js 的核心约束只有一句话：
+        <strong>一个 HTML 文件就是一个组件或页面，浏览器直接运行。</strong>
+        它不是“不需要工程”，而是不需要把工程结果再编译一次。
+      </p>
+      <ul>
+        <li>组件和页面用原生 HTML、CSS、JavaScript 编写；</li>
+        <li>模块通过浏览器原生 ESM 和 <code>&lt;l-m&gt;</code> 加载；</li>
+        <li>模板语法直接写在 HTML 里，不经过 JSX / SFC 编译器；</li>
+        <li>页面可以用 SCSR 真实路径直接部署到静态服务器；</li>
+        <li>没有打包器、Babel、Vite 或 Webpack 这一层构建流程。</li>
+      </ul>
+      <p>
+        需要强调：ofa.js 仍然是一个框架，仍然有运行时、响应式和路由。
+        “没有中间层”指的是<strong>没有构建/编译中间层</strong>，
+        不是“没有抽象”。浏览器拿到的源码，就是 AI 和人都能直接阅读、修改、验证的那一份。
+      </p>
+
+      <h2>3. AI 的直接反馈回路</h2>
+      <p>
+        用 ofa.js 时，AI 的工作流可以压缩成：
+      </p>
+      <pre><code>写 HTML → 刷新浏览器 → 看 DOM / Console → 改 HTML</code></pre>
+      <p>
+        没有依赖安装，没有编译等待，没有构建缓存，也没有“源码和产物不一致”。
+        AI 可以直接在浏览器里读真实的 Shadow DOM、事件、网络请求和报错，
+        改完文件刷新就能验证。
+      </p>
+      <p>
+        一个最小页面就是一个文件：
+      </p>
+      <pre class="code-sample"><code><span class="tok-tag">&lt;template page&gt;</span>
+  <span class="tok-tag">&lt;h1&gt;</span>Hello, {{name}}<span class="tok-tag">&lt;/h1&gt;</span>
+  <span class="tok-tag">&lt;button</span> <span class="tok-attr">on:click</span>=<span class="tok-string">"count++"</span><span class="tok-tag">&gt;</span>Clicked {{count}} times<span class="tok-tag">&lt;/button&gt;</span>
+
+  <span class="tok-tag">&lt;script&gt;</span>
+    export default async () =&gt; ({
+      data: { name: "ofa.js", count: 0 },
+    });
+  <span class="tok-tag">&lt;/script&gt;</span>
+<span class="tok-tag">&lt;/template&gt;</span></code></pre>
+      <p>
+        这份代码不需要被翻译成另一种形式。AI 看到它，浏览器也看到它；
+        AI 改一行，刷新后的页面就是最终结果。反馈链路上没有“编译器在中间改写”的黑盒。
+      </p>
+
+      <h2>4. 和 React / Vue 的 AI 工作流对比</h2>
+      <p>
+        先说清楚：React 和 Vue 都可以通过 CDN 不做完整构建，现实中的大型项目也
+        普遍有成熟的工程体系。下面比较的是<strong>典型工程模式</strong>，不是“能不能不用构建”。
+      </p>
+
+      <table class="article-table">
+        <thead>
+          <tr><th>维度</th><th>ofa.js</th><th>React 典型工程</th><th>Vue 典型工程</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>源文件</td><td>HTML + 原生 JS</td><td>JSX / TSX</td><td>SFC / TS</td></tr>
+          <tr><td>浏览器执行前</td><td>直接加载</td><td>Babel / SWC + 打包</td><td>SFC 编译器 + 打包</td></tr>
+          <tr><td>AI 反馈回路</td><td>改文件 → 刷新</td><td>改文件 → 构建 → 运行</td><td>改文件 → 编译 → 构建 → 运行</td></tr>
+          <tr><td>调试对象</td><td>源码 / 真实 DOM</td><td>源码 + source map + 框架层</td><td>源码 + 编译结果 + 框架层</td></tr>
+          <tr><td>部署方式</td><td>静态文件</td><td>构建产物</td><td>构建产物</td></tr>
+          <tr><td>生态与类型工具</td><td>更轻、更小</td><td>非常成熟</td><td>非常成熟</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        这不是说 React / Vue 不好。它们有庞大的生态、成熟的 SSR、类型工具和团队协作经验。
+        但当任务变成“让 AI 在一个小时里做出一个可运行、可验证的页面”，
+        每增加一层构建，就多一次上下文切换和失败机会。
+      </p>
+
+      <h2>5. 为什么这对 AI 特别重要？</h2>
+      <p>
+        AI 最需要的是<strong>可验证的 ground truth</strong>。它需要快速知道：
+        页面有没有渲染？事件有没有绑定？数据有没有更新？报错发生在哪？
+      </p>
+      <p>
+        ofa.js 把这几个问题都收敛到浏览器本身：
+      </p>
+      <ul>
+        <li><strong>结果即源码</strong>：浏览器运行的就是 AI 修改的文件，没有产物漂移；</li>
+        <li><strong>错误路径短</strong>：控制台报错直接对应页面文件，不需要先怀疑构建链；</li>
+        <li><strong>可自动验证</strong>：Playwright / DevTools 可以直接操作真实 DOM 和页面；</li>
+        <li><strong>改动范围小</strong>：一个组件就是一个文件，AI 不需要重建整个工程图；</li>
+        <li><strong>部署简单</strong>：静态服务器即可，不需要 Node.js 运行时。</li>
+      </ul>
+      <p>
+        这些特性叠加起来，AI 才能形成“生成 → 运行 → 观察 → 修复”的短闭环，
+        而不是“生成 → 修构建 → 修依赖 → 再运行 → 再修业务”的长闭环。
+      </p>
+
+      <h2>6. 适合什么，不适合什么</h2>
+      <p>
+        ofa.js 特别适合：
+      </p>
+      <ul>
+        <li>AI 快速生成的页面、原型、内部工具和运营页面；</li>
+        <li>文档、博客、营销站这类以静态内容为主的站点；</li>
+        <li>微前端、独立组件、可单独部署的小应用；</li>
+        <li>需要让 AI 自己验证、自己修复的自动化开发流程。</li>
+      </ul>
+      <p>
+        如果项目高度依赖 React / Vue 生态、复杂 SSR、团队既有组件库或特定类型工具，
+        继续使用成熟框架通常更现实。选择 ofa.js 的理由，不是“框架之争”，
+        而是这条链路是否适合 AI 直接参与验证。
+      </p>
+
+      <h2>结论</h2>
+      <p>
+        AI 时代的前端框架，不应该只比较运行时性能或 API 数量，
+        还要比较<strong>从想法到可验证结果之间的距离</strong>。
+      </p>
+      <p>
+        ofa.js 的答案是：把构建中间层拿掉，让 AI 直接在 HTML、浏览器和真实 DOM 上工作。
+        AI 写得对不对，刷新一下就知道；错了就改文件，不需要先怀疑编译器、打包器或依赖树。
+      </p>
+      <p>
+        这不是说所有项目都应该立刻迁移，而是说：
+        <strong>当 AI 成为主要开发者时，“最短验证路径”会成为一种核心竞争力。</strong>
+        ofa.js 的零构建，不只是开发体验，也是 AI 工作流的基础设施。
+      </p>
+
+      <p class="article-end">
+        想亲手试一下，可以从
+        <a olink href="../../tutorial/">教程</a> 或
+        <a olink href="../../docs/">文档</a> 开始。
+      </p>
+    </article>
+  </main>
+
+  <script>
+    export const parent = "../layout.html";
+  </script>
+
+      </template>
+    </o-app>
+
+    <noscript>此页面需要启用 JavaScript 才能运行 ofa.js。</noscript>
+
+    <script type="module" src="../../boot.js"></script>
+  </body>
+</html>

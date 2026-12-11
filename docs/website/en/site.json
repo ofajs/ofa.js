@@ -358,6 +358,10 @@
     "blog/v5-vs-v4.html": {
       "title": "How Much Better Is ofa.js v5 Than v4? — ofa.js",
       "description": "A grounded look at what changed between ofa.js v4 and v5: architecture, rendering, list performance, routing, and developer experience."
+    },
+    "blog/ai-native-frontend.html": {
+      "title": "Why ofa.js Fits AI-Era Frontend Development — ofa.js",
+      "description": "Why zero-build, no compile middle layer, and a directly verifiable feedback loop make ofa.js a better fit for AI-generated frontend work."
     }
   },
   "tutorial": {

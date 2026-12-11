@@ -358,6 +358,10 @@
     "blog/v5-vs-v4.html": {
       "title": "ofa.js v5 比 v4 進步了多少？ — ofa.js",
       "description": "從架構、模板渲染、列表性能、路由和工程體驗，拆解 ofa.js v5 相對 v4 的真實進步。"
+    },
+    "blog/ai-native-frontend.html": {
+      "title": "為什麼 ofa.js 更適合 AI 時代的前端開發？ — ofa.js",
+      "description": "從零構建、無編譯中間層、可直接驗證的反饋迴路，解釋 ofa.js 為什麼更適合 AI 直接生成和調試前端。"
     }
   },
   "tutorial": {

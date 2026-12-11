@@ -355,6 +355,10 @@
       "title": "Blog — ofa.js",
       "description": "Notas de ingeniería de ofa.js: versiones, rendimiento, arquitectura y práctica."
     },
+    "blog/ai-native-frontend.html": {
+      "title": "Por qué ofa.js encaja en el desarrollo frontend de la era de la IA — ofa.js",
+      "description": "Sin capa intermedia de compilación, la IA edita HTML, refresca el navegador y verifica el DOM real. Cómo se compara el flujo de trabajo con IA en ofa.js, React y Vue."
+    },
     "blog/v5-vs-v4.html": {
       "title": "¿Cuánto mejor es ofa.js v5 que v4? — ofa.js",
       "description": "Un análisis riguroso de lo que cambió entre ofa.js v4 y v5: arquitectura, renderizado, rendimiento de listas, enrutamiento y experiencia de desarrollo."

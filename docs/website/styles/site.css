@@ -3731,3 +3731,7 @@ mark.site-search-hit {
     animation: none;
   }
 }
+
+.ai-home-demo {
+  min-width: 0;
+}

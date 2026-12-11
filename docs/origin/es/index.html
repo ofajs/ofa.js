@@ -6,6 +6,7 @@
 <template page>
   <link rel="stylesheet" href="{{SITE}}/styles/site.css" />
   <l-m src="{{SITE}}/components/demo-counter.html"></l-m>
+  <l-m src="{{SITE}}/components/ai-chat-demo.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/button/button.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/button/icon-button.html"></l-m>
   <l-m src="https://cdn.jsdelivr.net/gh/ofajs/senti-ui@main/packages/code/code.html"></l-m>
@@ -43,21 +44,8 @@
             <a class="ai-home-tutorial" olink href="./tutorial/">{{site.aiHome.ctaTutorial}} →</a>
           </div>
 
-          <div class="ai-home-flow" aria-hidden="true">
-            <div class="ai-flow-card">
-              <span>{{site.aiHome.flowPrompt}}</span>
-              <strong>Build a todo page</strong>
-            </div>
-            <span class="ai-flow-arrow">↓</span>
-            <div class="ai-flow-card">
-              <span>{{site.aiHome.flowHtml}}</span>
-              <strong>&lt;template page&gt;</strong>
-            </div>
-            <span class="ai-flow-arrow">↓</span>
-            <div class="ai-flow-card ai-flow-result">
-              <span>{{site.aiHome.flowBrowser}}</span>
-              <strong>{{site.aiHome.flowVerify}}</strong>
-            </div>
+          <div class="ai-home-demo">
+            <ai-chat-demo></ai-chat-demo>
           </div>
         </section>
 

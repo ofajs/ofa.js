@@ -700,7 +700,7 @@
           <article class="step" data-reveal>
             <span class="step-no">STEP 01</span>
             <h3>Load ofa.js</h3>
-            <p>Just copy the v5 .mjs URL. No dependencies, no build.</p>
+            <p>Load ofa.js, then mount the page module from the next step with o-page.</p>
             <st-code
               frame
               lang="html"
@@ -712,6 +712,7 @@
   type="module"
   src="https://cdn.jsdelivr.net/gh/ofajs/ofa.js@5/dist/ofa.min.mjs"
 ></script>
+<o-page src="./page.html"></o-page>
               </textarea>
             </st-code>
           </article>
@@ -719,11 +720,11 @@
           <article class="step" data-reveal style="--d: 70ms">
             <span class="step-no">STEP 02</span>
             <h3>Write a page</h3>
-            <p>Template, styles, and logic in one file—save it and it runs.</p>
+            <p>Create page.html—template, styles, and logic in one file.</p>
             <st-code
               frame
               lang="html"
-              title="index.html"
+              title="page.html"
               style="--st-code-radius: var(--md-sys-shape-corner-lg);"
               :code="codePage"
             ></st-code>
@@ -732,7 +733,7 @@
           <article class="step" data-reveal style="--d: 140ms">
             <span class="step-no">STEP 03</span>
             <h3>Open your browser</h3>
-            <p>Drop the file into any static directory and open it in a browser—done.</p>
+            <p>Serve the folder with any static server, then open the page in a browser.</p>
             <st-code
               frame
               lang="js"

@@ -700,7 +700,7 @@
           <article class="step" data-reveal>
             <span class="step-no">ステップ 01</span>
             <h3>ofa.js を読み込む</h3>
-            <p>v5 の .mjs URL をコピーするだけ。依存もビルドもありません。</p>
+            <p>ofa.js を読み込み、次のステップのページモジュールを o-page で読み込みます。</p>
             <st-code
               frame
               lang="html"
@@ -712,6 +712,7 @@
   type="module"
   src="https://cdn.jsdelivr.net/gh/ofajs/ofa.js@5/dist/ofa.min.mjs"
 ></script>
+<o-page src="./page.html"></o-page>
               </textarea>
             </st-code>
           </article>
@@ -719,11 +720,11 @@
           <article class="step" data-reveal style="--d: 70ms">
             <span class="step-no">ステップ 02</span>
             <h3>ページを書く</h3>
-            <p>テンプレート、スタイル、ロジックを 1 ファイルに。保存すればそのまま動きます。</p>
+            <p>page.html を作成。テンプレート、スタイル、ロジックを 1 ファイルに。</p>
             <st-code
               frame
               lang="html"
-              title="index.html"
+              title="page.html"
               style="--st-code-radius: var(--md-sys-shape-corner-lg);"
               :code="codePage"
             ></st-code>
@@ -732,7 +733,7 @@
           <article class="step" data-reveal style="--d: 140ms">
             <span class="step-no">ステップ 03</span>
             <h3>ブラウザで開く</h3>
-            <p>ファイルを任意の静的ディレクトリに置いて、ブラウザで開けば完了です。</p>
+            <p>index.html を任意の静的フォルダに置き、静的サーバーを起動してブラウザで開けば完了です。</p>
             <st-code
               frame
               lang="js"

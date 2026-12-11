@@ -474,5 +474,39 @@
     "buildTitle": "従来のビルドチェーン",
     "buildSteps": "ソース → コンパイル → バンドル → 実行 → 検証",
     "cta": "記事を読む"
+  },
+  "aiHome": {
+    "kicker": "AI 生成のために設計",
+    "title": "AI にページを書かせよう。ビルドチェーンを覚えさせるのではなく。",
+    "lead": "ofa.js にビルド中間層はありません。AI が HTML を書き、ブラウザがそのまま実行し、更新すれば実際の結果が見えます。",
+    "ctaSkill": "Agent Skill をコピー",
+    "ctaArticle": "AI 記事を読む",
+    "ctaTutorial": "チュートリアルを始める",
+    "flowPrompt": "AI プロンプト",
+    "flowHtml": "hello.html",
+    "flowBrowser": "ブラウザ",
+    "flowVerify": "実際の結果",
+    "compareKicker": "AI ワークフローの比較",
+    "compareTitle": "1 層少なければ、推測も 1 回少ない。",
+    "compareLead": "React / Vue には成熟したエコシステムとエンジニアリングがあります。ここでは編集から結果が見えるまでの典型的な経路を比較します。",
+    "compareOfa": "ソースがそのまま実行結果。編集して更新すれば検証できます。",
+    "compareReact": "典型的なプロジェクトでは JSX / TSX をコンパイルし、バンドルしてから検証します。",
+    "compareVue": "典型的なプロジェクトでは SFC をコンパイルし、バンドルしてから検証します。",
+    "agentKicker": "AI エージェント向け",
+    "agentTitle": "この Skill をあなたの AI に。",
+    "agentLead": "スキルパッケージの URL をコピーすると、Agent が ofa.js のコンポーネント、ページ、ルーティング、状態管理のドキュメントを読めます。",
+    "agentCopy": "スキル URL をコピー",
+    "agentInstall": "インストールコマンド"
+  },
+  "homeView": {
+    "ai": "AI 視点",
+    "human": "開発者視点",
+    "aiHint": "AI エージェントと生成開発向けに最適化",
+    "humanHint": "人間の開発者向けの従来のサイト表示",
+    "toHuman": "開発者視点に切り替え",
+    "toAi": "AI 視点に切り替え",
+    "bottomTitle": "もうひとつの視点も見ますか？",
+    "bottomAiLead": "開発者視点に切り替えて、従来の製品紹介と機能一覧を確認できます。",
+    "bottomHumanLead": "AI 視点に切り替えて、ofa.js が AI 生成と検証に適している理由を確認できます。"
   }
 }

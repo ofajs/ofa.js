@@ -474,5 +474,39 @@
     "buildTitle": "Cadena de compilación tradicional",
     "buildSteps": "Código → Compilar → Empaquetar → Ejecutar → Verificar",
     "cta": "Leer el artículo"
+  },
+  "aiHome": {
+    "kicker": "Diseñado para frontends generados por IA",
+    "title": "Deja que la IA escriba la página, no que aprenda tu cadena de compilación.",
+    "lead": "ofa.js no tiene capa intermedia de compilación: la IA escribe un archivo HTML, el navegador lo ejecuta y al actualizar ves el resultado real.",
+    "ctaSkill": "Copiar Agent Skill",
+    "ctaArticle": "Leer el artículo de IA",
+    "ctaTutorial": "Empezar con el tutorial",
+    "flowPrompt": "Prompt de IA",
+    "flowHtml": "hello.html",
+    "flowBrowser": "Navegador",
+    "flowVerify": "Resultado real",
+    "compareKicker": "Comparación de flujos de IA",
+    "compareTitle": "Una capa menos, una conjetura menos.",
+    "compareLead": "React y Vue tienen ecosistemas e ingeniería maduros. Aquí se compara el camino típico desde editar hasta ver el resultado.",
+    "compareOfa": "El código es el resultado; edita y actualiza para verificar.",
+    "compareReact": "Un proyecto típico compila JSX / TSX y empaqueta antes de verificar.",
+    "compareVue": "Un proyecto típico compila SFC y empaqueta antes de verificar.",
+    "agentKicker": "Para agentes de IA",
+    "agentTitle": "Dale este Skill a tu IA.",
+    "agentLead": "Copia la URL del paquete para que un agente lea la documentación de componentes, páginas, rutas y estado de ofa.js.",
+    "agentCopy": "Copiar URL del skill",
+    "agentInstall": "Comando de instalación"
+  },
+  "homeView": {
+    "ai": "Vista IA",
+    "human": "Vista de desarrollador",
+    "aiHint": "Optimizada para agentes de IA y desarrollo generativo",
+    "humanHint": "Vista clásica del sitio para desarrolladores humanos",
+    "toHuman": "Cambiar a vista de desarrollador",
+    "toAi": "Cambiar a vista de IA",
+    "bottomTitle": "¿Quieres ver la otra vista?",
+    "bottomAiLead": "Cambia a la vista de desarrollador para ver la presentación clásica del producto y todas sus funciones.",
+    "bottomHumanLead": "Cambia a la vista de IA para ver por qué ofa.js encaja en la generación y verificación con IA."
   }
 }

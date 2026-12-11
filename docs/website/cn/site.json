@@ -474,5 +474,39 @@
     "buildTitle": "传统构建链路",
     "buildSteps": "源码 → 编译 → 打包 → 运行 → 验证",
     "cta": "阅读文章"
+  },
+  "aiHome": {
+    "kicker": "为 AI 生成而设计",
+    "title": "让 AI 直接写页面，而不是先学会构建链。",
+    "lead": "ofa.js 没有构建中间层：AI 写一个 HTML 文件，浏览器直接运行，刷新就能看到真实结果。",
+    "ctaSkill": "复制 Agent Skill",
+    "ctaArticle": "阅读 AI 文章",
+    "ctaTutorial": "从教程开始",
+    "flowPrompt": "AI Prompt",
+    "flowHtml": "hello.html",
+    "flowBrowser": "浏览器",
+    "flowVerify": "真实结果",
+    "compareKicker": "AI 工作流对比",
+    "compareTitle": "少一层，就少一次猜测。",
+    "compareLead": "React / Vue 有成熟的生态和工程能力；这里比较的是从修改到看到结果的典型路径。",
+    "compareOfa": "源码就是运行结果，改完刷新即可验证。",
+    "compareReact": "典型工程需要 JSX / TSX 编译和打包，再运行验证。",
+    "compareVue": "典型工程需要 SFC 编译和打包，再运行验证。",
+    "agentKicker": "For AI agents",
+    "agentTitle": "把这个 Skill 交给你的 AI。",
+    "agentLead": "复制技能包地址，Agent 可以读取 ofa.js 的组件、页面、路由和状态管理文档。",
+    "agentCopy": "复制技能包地址",
+    "agentInstall": "安装命令"
+  },
+  "homeView": {
+    "ai": "AI 视角",
+    "human": "开发者视角",
+    "aiHint": "为 AI Agent 和生成式开发优化",
+    "humanHint": "经典官网展示，面向人类开发者",
+    "toHuman": "切换到开发者视角",
+    "toAi": "切换到 AI 视角",
+    "bottomTitle": "还想看另一种视角？",
+    "bottomAiLead": "切换到开发者视角，查看经典的产品介绍和完整功能展示。",
+    "bottomHumanLead": "切换到 AI 视角，查看为什么 ofa.js 更适合 AI 生成和验证。"
   }
 }

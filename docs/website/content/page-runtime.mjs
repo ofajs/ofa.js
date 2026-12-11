@@ -187,6 +187,7 @@ $ python3 -m http.server
       cdnSnippet: `<script type="module" src="${CDN_URL}"><\/script>`,
       skillUrl:
         "https://raw.githubusercontent.com/ofajs/ofa.js/main/.agents/skills/ofajs-docs.zip",
+      view: "ai",
       githubUrl: "https://github.com/ofajs/ofa.js",
 
       // st-code 展示用的代码样例（字符串绑定 :code，绕开 ofa 对 {{...}} 的插值编译）
@@ -261,6 +262,68 @@ $ python3 -m http.server
 
       copySkill() {
         return this.copySnippet(this.skillUrl);
+      },
+
+      setView(view) {
+        if (view !== "ai" && view !== "human") return;
+        this.view = view;
+      },
+
+      setViewFromBottom(view) {
+        if (view !== "ai" && view !== "human") return;
+        if (view === this.view || this._switchingView) return;
+
+        this._switchingView = true;
+
+        const complete = () => {
+          if (!this._switchingView) return;
+          this._switchingView = false;
+          this.view = view;
+        };
+
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (reduceMotion || window.scrollY <= 1) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+          complete();
+          return;
+        }
+
+        let lastY = window.scrollY;
+        let stableFrames = 0;
+        let frames = 0;
+
+        const checkScroll = () => {
+          frames += 1;
+          const y = window.scrollY;
+
+          if (y <= 1 || frames > 90) {
+            window.scrollTo({ top: 0, behavior: "auto" });
+            complete();
+            return;
+          }
+
+          if (Math.abs(y - lastY) < 1) {
+            stableFrames += 1;
+          } else {
+            stableFrames = 0;
+          }
+
+          lastY = y;
+
+          if (stableFrames > 6) {
+            window.scrollTo({ top: 0, behavior: "auto" });
+            complete();
+            return;
+          }
+
+          requestAnimationFrame(checkScroll);
+        };
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        requestAnimationFrame(checkScroll);
       },
 
       async copySnippet(text) {

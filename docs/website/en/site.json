@@ -450,5 +450,29 @@
     "label": "Agent",
     "copyAria": "Copy Agent Skill URL",
     "hint": "Copy the skill package URL and give it to an agent that supports Agent Skills."
+  },
+  "ai": {
+    "kicker": "AI · ZERO-BUILD",
+    "heading": "A frontend framework built for the AI era",
+    "lead": "AI writes code faster than ever. What slows delivery down is verification. ofa.js removes the build layer so AI can work directly with the browser.",
+    "points": {
+      "one": {
+        "title": "HTML runs directly",
+        "desc": "One file is one component or page. No compile, bundle, or build wait."
+      },
+      "two": {
+        "title": "No build middle layer",
+        "desc": "The browser runs the exact source AI edited, with no source-to-artifact drift."
+      },
+      "three": {
+        "title": "Verify in the browser",
+        "desc": "Refresh to inspect the real DOM, events, and errors. The feedback loop is as short as possible."
+      }
+    },
+    "loopTitle": "The ofa.js AI loop",
+    "loopSteps": "Write HTML → Refresh → Inspect the real result",
+    "buildTitle": "Traditional build chain",
+    "buildSteps": "Source → Compile → Bundle → Run → Verify",
+    "cta": "Read the article"
   }
 }

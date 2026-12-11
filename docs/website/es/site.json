@@ -450,5 +450,29 @@
     "label": "Agente",
     "copyAria": "Copiar la URL del Agent Skill",
     "hint": "Copia la URL del paquete de skill para un agente compatible con Agent Skills."
+  },
+  "ai": {
+    "kicker": "IA · SIN COMPILACIÓN",
+    "heading": "Un framework frontend para la era de la IA",
+    "lead": "La IA escribe código cada vez más rápido. Lo que frena la entrega es la verificación. ofa.js elimina la capa de compilación para que la IA trabaje directamente con el navegador.",
+    "points": {
+      "one": {
+        "title": "HTML se ejecuta directamente",
+        "desc": "Un archivo es un componente o una página. Sin compilar, empaquetar ni esperar un build."
+      },
+      "two": {
+        "title": "Sin capa intermedia de compilación",
+        "desc": "El navegador ejecuta exactamente el código que editó la IA, sin diferencia entre fuente y artefacto."
+      },
+      "three": {
+        "title": "Verifica en el navegador",
+        "desc": "Actualiza y revisa el DOM real, los eventos y los errores. El ciclo de feedback es lo más corto posible."
+      }
+    },
+    "loopTitle": "El ciclo de IA de ofa.js",
+    "loopSteps": "Escribir HTML → Actualizar → Ver el resultado real",
+    "buildTitle": "Cadena de compilación tradicional",
+    "buildSteps": "Código → Compilar → Empaquetar → Ejecutar → Verificar",
+    "cta": "Leer el artículo"
   }
 }

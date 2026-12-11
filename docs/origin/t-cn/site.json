@@ -450,5 +450,29 @@
     "label": "Agent",
     "copyAria": "複製 Agent Skill 地址",
     "hint": "複製技能包地址，交給支持 Agent Skills 的 AI。"
+  },
+  "ai": {
+    "kicker": "AI · ZERO-BUILD",
+    "heading": "為 AI 時代準備的前端框架",
+    "lead": "AI 寫代碼越來越快，真正拖慢交付的是驗證鏈路。ofa.js 把構建中間層拿掉，讓 AI 直接面對瀏覽器。",
+    "points": {
+      "one": {
+        "title": "HTML 直接運行",
+        "desc": "一個文件就是組件或頁面，不需要編譯、打包或等待構建。"
+      },
+      "two": {
+        "title": "沒有構建中間層",
+        "desc": "瀏覽器執行的就是 AI 修改的源碼，沒有源碼與產物之間的漂移。"
+      },
+      "three": {
+        "title": "瀏覽器裡直接驗證",
+        "desc": "刷新即可看真實 DOM、事件和報錯，形成最短反饋迴路。"
+      }
+    },
+    "loopTitle": "ofa.js 的 AI 迴路",
+    "loopSteps": "寫 HTML → 刷新 → 看真實結果",
+    "buildTitle": "傳統構建鏈路",
+    "buildSteps": "源碼 → 編譯 → 打包 → 運行 → 驗證",
+    "cta": "閱讀文章"
   }
 }

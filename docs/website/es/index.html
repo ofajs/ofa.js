@@ -268,6 +268,55 @@
         </div>
       </section>
   
+      <!-- ============ AI ERA ============ -->
+      <section class="ai-era" id="ai-era">
+        <div class="ai-era-head" data-reveal>
+          <div>
+            <span class="kicker">{{site.ai.kicker}}</span>
+            <h2>{{site.ai.heading}}</h2>
+          </div>
+          <p>{{site.ai.lead}}</p>
+        </div>
+
+        <div class="ai-era-grid">
+          <div class="ai-era-points">
+            <article class="ai-era-point" data-reveal>
+              <span class="ai-era-no">01</span>
+              <h3>{{site.ai.points.one.title}}</h3>
+              <p>{{site.ai.points.one.desc}}</p>
+            </article>
+            <article class="ai-era-point" data-reveal style="--d: 60ms">
+              <span class="ai-era-no">02</span>
+              <h3>{{site.ai.points.two.title}}</h3>
+              <p>{{site.ai.points.two.desc}}</p>
+            </article>
+            <article class="ai-era-point" data-reveal style="--d: 120ms">
+              <span class="ai-era-no">03</span>
+              <h3>{{site.ai.points.three.title}}</h3>
+              <p>{{site.ai.points.three.desc}}</p>
+            </article>
+          </div>
+
+          <div class="ai-era-loop" data-reveal style="--d: 80ms">
+            <div class="ai-loop ai-loop-fast">
+              <span class="ai-loop-label">{{site.ai.loopTitle}}</span>
+              <strong>{{site.ai.loopSteps}}</strong>
+            </div>
+            <div class="ai-loop ai-loop-slow">
+              <span class="ai-loop-label">{{site.ai.buildTitle}}</span>
+              <strong>{{site.ai.buildSteps}}</strong>
+            </div>
+          </div>
+        </div>
+
+        <a class="btn btn-primary ai-era-cta" olink href="./blog/ai-native-frontend.html">
+          {{site.ai.cta}}
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </a>
+      </section>
+
       <!-- ============ CINTA ============ -->
       <div class="ticker" aria-hidden="true">
         <div class="ticker-track">

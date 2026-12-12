@@ -549,6 +549,7 @@ footer {
 }
 
 .nav-wrap.scrolled {
+  background: var(--md-sys-color-surface-container-low);
   box-shadow: var(--md-sys-elevation-1);
 }
 

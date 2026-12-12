@@ -12,13 +12,32 @@ docs/origin/cn/
 
 页面、导航、页脚、博客、教程、API 文档等，先在这里修改。
 
-共享外壳和样式不在 `docs/origin/cn/` 内，而是在：
+## 样式与共享界面
+
+如果修改的是**样式、布局、共享组件、脚本或静态资源**，不要改 `docs/origin/`，也不要在 `docs/website/` 的语言目录（`cn/`、`t-cn/`、`en/`、`ja/`、`es/`）里改。请改 `docs/website/` 下与语言无关的目录和文件：
 
 ```text
-docs/website/templates/
-docs/website/components/
-docs/website/styles/
+docs/website/templates/     # 页面外壳、根语言页模板
+docs/website/components/    # 共享组件（导航、搜索、playground、AI demo 等）
+docs/website/styles/        # 全站样式、loading、博客样式等
+docs/website/content/       # 页面运行时代码、示例数据、搜索索引内容
+docs/website/assets/        # 图片、字体等静态资源
+docs/website/app.mjs        # 应用入口与路由进度等
+docs/website/boot.js        # 启动引导
+docs/website/analytics.js   # 统计脚本
 ```
+
+对应的语言生成目录：
+
+```text
+docs/website/cn/
+docs/website/t-cn/
+docs/website/en/
+docs/website/ja/
+docs/website/es/
+```
+
+全部是构建产物，不要直接编辑；`docs/website/index.html` 也是由 `templates/root-index.html` 生成的，不属于源文件。
 
 ## 2. 同步到其他语言
 

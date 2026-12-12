@@ -473,7 +473,8 @@
     "loopSteps": "Write HTML → Refresh → Inspect the real result",
     "buildTitle": "Traditional build chain",
     "buildSteps": "Source → Compile → Bundle → Run → Verify",
-    "cta": "Read the article"
+    "cta": "Read the article",
+    "note": "A shorter chain does more than speed things up: AI doesn't have to work around a build layer. The code it writes stays more direct and cleaner, and errors are easier to locate and debug."
   },
   "aiHome": {
     "kicker": "Built for AI-generated frontends",

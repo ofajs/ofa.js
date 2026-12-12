@@ -473,7 +473,8 @@
     "loopSteps": "Escribir HTML → Actualizar → Ver el resultado real",
     "buildTitle": "Cadena de compilación tradicional",
     "buildSteps": "Código → Compilar → Empaquetar → Ejecutar → Verificar",
-    "cta": "Leer el artículo"
+    "cta": "Leer el artículo",
+    "note": "Una cadena más corta no solo acelera las cosas: la IA no tiene que rodear una capa de compilación. El código frontend resultante es más directo y limpio, y los errores son más fáciles de localizar y depurar."
   },
   "aiHome": {
     "kicker": "Diseñado para frontends generados por IA",
